@@ -3,17 +3,21 @@
   src: url("../fonts/made_outer_sans/MADE Outer Sans Alt Medium PERSONAL USE.otf");
   font-weight: normal;
   font-style: normal;
+  font-display: swap;
 }
-/* ===== ZIP LAYOUT RESET (DO NOT REMOVE) ===== */
+
+/* ===== LAYOUT RESET ===== */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html,
 body {
-   height: auto !important;
+  height: auto !important;
   min-height: 100%;
   width: 100%;
   max-width: 100%;
@@ -22,94 +26,87 @@ body {
   padding: 0;
 }
 
-/* RESET */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-/* BASE */
-html,
 body {
-  width: 100%;
-  height: 100%;
+  font-family: var(--font-hm-sans);
+  font-size: 14px;
+  font-weight: 400;
+  background-color: var(--hm-bg);
+  color: var(--hm-ink-soft);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-body {
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  background-color: white;
-  color: var(--text-dark);
-  line-height: 1.6;
-}
-
-/* LINKS */
 a {
   text-decoration: none;
   color: inherit;
 }
 
-/* BUTTON RESET */
 button {
   font-family: inherit;
   outline: none;
   border: none;
   cursor: pointer;
+  background: transparent;
 }
 
-/* IMAGES */
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 img {
   max-width: 100%;
   display: block;
 }
 
-/* SCROLLBAR (optional – premium touch) */
+/* Minimalist Monochrome Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--primary-color);
-  border-radius: 10px;
+  background: #000000;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: #f4f4f4;
 }
 
-
-/* Back to Top Button */
+/* H&M Sharp Back-to-Top Button */
 .back-to-top {
   position: fixed;
-  bottom: 30px;
-  right: 30px;
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background-color: #c12657;
-  color: white;
-  border: none;
-  font-size: 24px;
+  bottom: 28px;
+  right: 28px;
+  width: 44px;
+  height: 44px;
+  border-radius: 0;
+  background-color: #000000;
+  color: #ffffff;
+  border: 1px solid #000000;
+  font-size: 18px;
   cursor: pointer;
-  z-index: 1000;
+  z-index: 950;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  transition: all 0.3s ease;
+  transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
   opacity: 0;
-  animation: fadeInUp 0.3s ease forwards;
+  animation: hmFadeUp 0.25s ease forwards;
 }
 
 .back-to-top:hover {
-  background-color: #c92855;
-  transform: scale(1.1);
+  background-color: #ffffff;
+  color: #000000;
+  transform: translateY(-2px);
 }
 
-@keyframes fadeInUp {
+@keyframes hmFadeUp {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -117,21 +114,23 @@ img {
   }
 }
 
-@media (max-width: 768px) {
-  .back-to-top {
-    bottom: 20px;
-    right: 20px;
-    width: 45px;
-    height: 45px;
-    font-size: 20px;
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
   }
-
-  #root {
-    padding-bottom: calc(92px + env(safe-area-inset-bottom));
+  45% {
+    transform: scale(1.3);
+  }
+  100% {
+    transform: scale(1);
   }
 }
 
-#root {
-  min-height: 100%;
-  overflow: visible;
+@media (max-width: 768px) {
+  .back-to-top {
+    bottom: 76px;
+    right: 16px;
+    width: 40px;
+    height: 40px;
+  }
 }

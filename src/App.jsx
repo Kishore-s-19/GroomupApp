@@ -4,6 +4,7 @@ import RouteLoader from "./components/RouteLoader/RouteLoader";
 // Contexts
 import { AuthProvider } from "./contexts/AuthContext";
 import { CartProvider } from "./contexts/CartContext";
+import { FavoritesProvider } from "./contexts/FavoritesContext";
 
 // Pages
 import Home from "./pages/Home";
@@ -20,6 +21,7 @@ import Checkout from "./pages/Checkout";
 import OrderSuccess from "./pages/OrderSuccess";
 import OrderFailure from "./pages/OrderFailure";
 import Orders from "./pages/Orders";
+import Favorites from "./pages/Favorites";
 
 // Admin Pages
 import AdminLogin from "./admin/pages/AdminLogin";
@@ -42,7 +44,8 @@ const App = () => {
   return (
     <AuthProvider>
       <CartProvider>
-        <Router>
+        <FavoritesProvider>
+          <Router>
           <RouteLoader>
             <Routes>
 
@@ -63,6 +66,7 @@ const App = () => {
                 <Route path="/" element={<Home />} />
                   <Route path="/category/:category" element={<Home />} />
                 <Route path="/cart" element={<ShoppingBag />} />
+                <Route path="/favorites" element={<Favorites />} />
                 <Route path="/track-order" element={<TrackOrder />} />
                 <Route path="/store-locator" element={<StoreLocator />} />
                 <Route path="/contact" element={<ContactUs />} />
@@ -76,8 +80,9 @@ const App = () => {
               </Route>
 
             </Routes>
-          </RouteLoader>  
+          </RouteLoader>
         </Router>
+        </FavoritesProvider>
       </CartProvider>
     </AuthProvider>
   );

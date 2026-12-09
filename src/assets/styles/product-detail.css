@@ -687,3 +687,55 @@
     font-size: 2.4rem;
   }
 }
+
+/* ===== H&M THEME OVERRIDES FOR PRODUCT DETAIL ===== */
+.hm-detail-actions {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+  margin-bottom: 18px;
+}
+
+.hm-detail-actions .add-to-cart-btn {
+  flex: 1;
+  margin-bottom: 0;
+  border-radius: 0;
+  background-color: #000000;
+  color: #ffffff;
+  border: 1px solid #000000;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+
+.hm-detail-actions .add-to-cart-btn:hover:not(:disabled) {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+.hm-detail-fav-btn {
+  width: 52px;
+  border: 1px solid #000000;
+  background: #ffffff;
+  color: #000000;
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.hm-detail-fav-btn:hover {
+  background: #f4f4f4;
+}
+
+.hm-detail-fav-btn.active {
+  color: #e50010;
+}
+
+.thumbnail {
+  border-radius: 0 !important;
+}
+
+.thumbnail.active {
+  border-color: #000000 !important;
+}

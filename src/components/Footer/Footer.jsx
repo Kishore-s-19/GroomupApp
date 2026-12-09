@@ -1,98 +1,86 @@
+import { Link } from "react-router-dom";
+import { FaGooglePlay, FaApple } from "react-icons/fa";
 import "./Footer.css";
-import {
-  FaGooglePlay,
-  FaApple,
-} from "react-icons/fa";
 
 const Footer = () => {
   return (
-    <footer className="footer">
-      <div className="footer-content">
+    <footer className="hm-footer">
+      <div className="hm-footer-grid">
+        {/* SHOP */}
+        <div className="hm-footer-col">
+          <h3>SHOP</h3>
+          <ul>
+            <li><Link to="/">Collections</Link></li>
+            <li><Link to="/category/tshirts">T-Shirts</Link></li>
+            <li><Link to="/category/shirts">Shirts</Link></li>
+            <li><Link to="/category/bottoms">Bottoms</Link></li>
+            <li><Link to="/category/serum">Serum</Link></li>
+            <li><Link to="/category/accessories">Accessories</Link></li>
+            <li><Link to="/favorites">Favourites</Link></li>
+          </ul>
+        </div>
 
-        {/* COMPANY */}
-        <div className="footer-section">
-          <h3>COMPANY</h3>
-          <ul className="footer-links">
-            <li><a href="#">About Us</a></li>
-            <li><a href="#">Blog</a></li>
-            <li><a href="#">Sitemap</a></li>
-            <li><a href="#">Stores</a></li>
-            <li><a href="#">Contact</a></li>
+        {/* CORPORATE INFO */}
+        <div className="hm-footer-col">
+          <h3>CORPORATE INFO</h3>
+          <ul>
+            <li><Link to="/store-locator">Find a Store</Link></li>
+            <li><Link to="/contact">About Groomup</Link></li>
+            <li><a href="#newsletter">Groomup Membership</a></li>
+            <li><a href="#">Sustainability</a></li>
+            <li><a href="#">Press &amp; Media</a></li>
           </ul>
         </div>
 
         {/* HELP */}
-        <div className="footer-section">
-          <h3>NEED HELP FROM GROOMUP</h3>
-          <ul className="footer-links">
-            <li><a href="#">Returns & Exchange</a></li>
+        <div className="hm-footer-col">
+          <h3>HELP</h3>
+          <ul>
+            <li><Link to="/contact">Customer Service</Link></li>
+            <li><Link to="/track-order">Track Order</Link></li>
+            <li><Link to="/profile">My Account</Link></li>
+            <li><a href="#">Returns &amp; Exchange</a></li>
             <li><a href="#">Shipping Policy</a></li>
-            <li><a href="#">Cancellation Policy</a></li>
-            <li><a href="#">Exchange & Refund Policy</a></li>
           </ul>
         </div>
 
-        {/* SUPPORT */}
-        <div className="footer-section">
-          <h3>SUPPORT</h3>
-          <div className="contact-info">
-            <p>support@groomup.in</p>
-            <p>+91 9696333000</p>
-            <p>Mon - Sat : 10:30 AM - 06:00 PM</p>
-          </div>
-        </div>
-
-        {/* OFFICE */}
-        <div className="footer-section">
-          <h3>REGISTERED OFFICE ADDRESS</h3>
-          <div className="contact-info">
-            <p>Groomup Apparels Pvt Ltd</p>
-            <p>
-              Lotus Corporate Park Wing 002 - 1502,<br />
-              Ram Mandir Lane, off Western Express Highway,<br />
-              Goregaon, Mumbai - 400063
-            </p>
-          </div>
-        </div>
-
-        {/* APP + PAYMENTS */}
-        <div className="footer-section">
-          <h3>Experience The Groomup App</h3>
-
-          <div className="app-download">
-            <a href="#" className="app-btn">
+        {/* JOIN / APP / SUPPORT */}
+        <div className="hm-footer-col">
+          <h3>JOIN GROOMUP</h3>
+          <p className="hm-footer-perk">
+            Become a Groomup member to enjoy 10% off your first order, priority dispatch, and curated drops.
+          </p>
+          <div className="hm-footer-apps">
+            <a href="#" className="hm-app-btn">
               <FaGooglePlay />
-              <div>
-                <small>GET IT ON</small>
-                <div>Google Play</div>
-              </div>
+              <span>Google Play</span>
             </a>
-
-            <a href="#" className="app-btn">
+            <a href="#" className="hm-app-btn">
               <FaApple />
-              <div>
-                <small>Download on the</small>
-                <div>App Store</div>
-              </div>
+              <span>App Store</span>
             </a>
           </div>
-
-          <h3 className="payment-title">100% Secure Payment</h3>
-
-          <div className="payment-methods">
-            <div className="payment-icon">VISA</div>
-            <div className="payment-icon">PAY</div>
-            <div className="payment-icon">UPI</div>
+          <div className="hm-footer-support">
+            <p>support@groomup.in</p>
+            <p>+91 9696333000 (Mon–Sat, 10:30–18:00)</p>
           </div>
         </div>
-
       </div>
 
-      <div className="footer-bottom">
-        <p className="footer-disclaimer">
-          <strong>Disclaimer:</strong> This website is for demo/portfolio purposes only. Please do not place any orders or expect delivery. Product images belong to their respective brands/owners (no rights claimed). Address and contact details shown are placeholders.
+      <div className="hm-footer-bottom">
+        <div className="hm-footer-payments">
+          <span>VISA</span>
+          <span>MASTERCARD</span>
+          <span>UPI</span>
+          <span>RAZORPAY</span>
+        </div>
+        <div className="hm-footer-logo">GROOMUP</div>
+        <div className="hm-footer-region">INDIA | Rs. (INR)</div>
+        <p className="hm-footer-disclaimer">
+          The content of this site is copyright-protected and is the property of Groomup Apparels Pvt Ltd.
+          Lotus Corporate Park Wing 002 - 1502, Goregaon, Mumbai - 400063. Demo/portfolio storefront.
         </p>
-        <div className="footer-copy">
+        <div className="hm-footer-copy">
           &copy; {new Date().getFullYear()} Groomup. All rights reserved.
         </div>
       </div>

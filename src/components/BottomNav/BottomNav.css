@@ -1,217 +1,132 @@
-/* Mobile Bottom Navigation */
 .bottom-nav {
-  position: fixed;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
-  background: #fff;
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
-  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
-  padding: 10px 14px;
   display: none;
-  z-index: 999;
-  justify-content: space-around;
-  align-items: center;
 }
 
-.bn-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-dark);
-  text-decoration: none;
-  font-size: 11px;
-  background: transparent;
-}
-
-.bn-button {
-  background: transparent;
-  border: none;
-  padding: 0;
-}
-
-.bn-item:focus,
-.bn-button:focus {
-  outline: none;
-  box-shadow: none;
-}
-
-.bn-item svg {
-  font-size: 18px;
-  opacity: 0.7;
-  stroke-width: 1.6;
-  transition: opacity 0.2s ease, transform 0.2s ease;
-}
-
-.bn-item.active {
-  color: var(--primary-color);
-  opacity: 1;
-}
-
-.bn-cart {
-  position: relative;
-}
-
-.bn-badge {
-  position: absolute;
-  top: -6px;
-  right: -8px;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: var(--primary-color);
-  color: #fff;
-  font-size: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid #fff;
-}
-
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 58px;
+    background: var(--hm-bg);
+    border-top: 1px solid var(--hm-border);
     display: flex;
-    padding: 14px 18px;
+    align-items: center;
+    justify-content: space-around;
+    z-index: 950;
   }
 
-  .bn-item svg {
-    font-size: 22px;
-    opacity: 0.7;
-    stroke-width: 1.6;
+  .bn-item {
+    color: var(--hm-muted);
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 14px;
+    transition: color var(--transition-fast);
   }
 
-  .bn-item:hover svg {
-    opacity: 0.85;
-    transform: translateY(-1px);
+  .bn-item.active {
+    color: var(--hm-ink);
+  }
+
+  .bn-cart {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .bn-badge {
+    position: absolute;
+    top: -6px;
+    right: -8px;
+    min-width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--hm-ink);
+    color: var(--hm-white);
+    font-size: 9px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .mobile-search-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.35);
-    z-index: 1000;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1200;
     display: flex;
     align-items: flex-start;
-    justify-content: center;
   }
 
   .mobile-search-sheet {
     width: 100%;
-    background: #fff;
-    border-bottom: 1px solid var(--border-color);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+    background: var(--hm-bg);
+    padding: 16px;
+    max-height: 80vh;
+    overflow-y: auto;
   }
 
   .mobile-search-bar {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin: 12px 16px;
-    padding: 10px 12px;
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    background: #fff;
+    border-bottom: 1.5px solid var(--hm-ink);
+    padding-bottom: 10px;
   }
 
-  .mobile-search-bar .ms-icon {
-    color: #666;
-    font-size: 16px;
-  }
-
-  .ms-input {
+  .mobile-search-bar input {
     flex: 1;
     border: none;
     outline: none;
-    background: transparent;
-    font-size: 16px;
+    font-size: 15px;
   }
 
   .ms-close {
-    border: none;
-    background: transparent;
-    color: #666;
-    font-size: 16px;
+    font-size: 20px;
+    color: var(--hm-ink);
   }
 
-  .ms-loading {
-    padding: 16px;
-    color: #666;
+  .mobile-search-results {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
 
-  .ms-results {
-    padding: 8px 8px 80px;
-  }
-
-  .ms-result-item {
+  .ms-result-row {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px 16px;
-    border-bottom: 1px solid #f0f0f0;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--hm-border);
+    cursor: pointer;
   }
 
-  .ms-result-item img {
-    width: 56px;
-    height: 56px;
+  .ms-result-row img {
+    width: 44px;
+    height: 58px;
     object-fit: cover;
-    border-radius: 6px;
-    background: #f5f5f5;
+    background: var(--hm-surface);
   }
 
-  .ms-result-info {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-
-  .ms-name {
-    font-size: 14px;
-    color: #333;
-  }
-
-  .ms-price {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--primary-color);
-  }
-
-  .ms-suggestions {
-    padding: 8px 16px 80px;
-  }
-
-  .ms-section {
-    margin: 12px 0;
-  }
-
-  .ms-section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-size: 12px;
-    color: #666;
-    margin-bottom: 8px;
-  }
-
-  .ms-clear {
-    border: none;
-    background: transparent;
-    color: #333;
-    font-size: 12px;
-  }
-
-  .ms-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .ms-chip {
-    border: 1px solid var(--border-color);
-    border-radius: 999px;
-    padding: 8px 12px;
-    background: #fff;
+  .ms-result-name {
     font-size: 13px;
+    color: var(--hm-ink);
+  }
+
+  .ms-result-price {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--hm-ink);
+  }
+
+  .ms-status {
+    padding: 16px 0;
+    text-align: center;
+    font-size: 13px;
+    color: var(--hm-muted);
   }
 }

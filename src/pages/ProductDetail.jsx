@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { productService } from "../services/api";
 import { useCart } from "../contexts/CartContext";
+import { useFavorites } from "../contexts/FavoritesContext";
 import { getProductPlaceholder } from "../utils/imageUtils";
 import "../assets/styles/product-detail.css";
 
@@ -9,6 +11,7 @@ const ProductDetail = () => {
   const { productId } = useParams();
   const navigate = useNavigate();
   const { addToCart } = useCart();
+  const { isFavorite, toggleFavorite } = useFavorites();
   
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -296,6 +299,7 @@ const ProductDetail = () => {
             </div>
           </div>
 
+          <div className="hm-detail-actions">
             <button 
               className={`add-to-cart-btn ${safeProduct.stockQuantity <= 0 ? "disabled" : ""}`} 
               onClick={handleAddToCart}
@@ -303,6 +307,15 @@ const ProductDetail = () => {
             >
               {safeProduct.stockQuantity <= 0 ? "OUT OF STOCK" : "ADD TO BAG"}
             </button>
+            <button
+              type="button"
+              className={`hm-detail-fav-btn ${isFavorite(safeProduct.id) ? "active" : ""}`}
+              onClick={() => toggleFavorite(safeProduct)}
+              aria-label={isFavorite(safeProduct.id) ? "Remove from favorites" : "Save to favorites"}
+            >
+              {isFavorite(safeProduct.id) ? <FaHeart /> : <FaRegHeart />}
+            </button>
+          </div>
 
           <div className="promo-banner">
             <div className="promo-title">10% OFF YOUR FIRST ORDER | NEW MEMBER EXCLUSIVE</div>

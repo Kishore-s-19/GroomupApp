@@ -251,5 +251,24 @@ export const orderService = {
     }
   };
 
+// Favorites Services
+export const favoritesService = {
+  getFavorites: async () => {
+    const data = await api.get('/favorites');
+    if (Array.isArray(data)) return data.map(normalizeProduct);
+    return [];
+  },
+  addFavorite: async (productId) => {
+    const data = await api.post(`/favorites/${productId}`);
+    if (Array.isArray(data)) return data.map(normalizeProduct);
+    return data;
+  },
+  removeFavorite: async (productId) => {
+    const data = await api.delete(`/favorites/${productId}`);
+    if (Array.isArray(data)) return data.map(normalizeProduct);
+    return data;
+  },
+};
+
 
 export default api;

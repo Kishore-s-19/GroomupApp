@@ -20,13 +20,13 @@
 }
 
 .hm-nav-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  justify-content: space-between;
-  padding: 14px 28px;
+  padding: 15px 28px;
   max-width: 1600px;
   margin: 0 auto;
-  gap: 20px;
+  gap: 16px;
 }
 
 .hm-mobile-menu-btn {
@@ -34,20 +34,16 @@
   font-size: 22px;
   color: #ffffff;
   padding: 4px;
+  justify-self: start;
 }
 
-.hm-nav-left {
-  display: flex;
-  align-items: center;
-  gap: 32px;
-}
-
-/* Iconic H&M-Style Slanted Red Logo */
+/* Centered Bold Red GROOMUP Logo */
 .hm-brand-logo {
-  font-size: 22px;
-  font-weight: 900;
-  font-style: italic;
-  letter-spacing: 0.08em;
+  justify-self: center;
+  font-size: 26px;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0.14em;
   color: #e50010;
   line-height: 1;
   user-select: none;
@@ -61,9 +57,10 @@
 
 /* Nav Links */
 .hm-nav-links {
+  justify-self: start;
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 18px;
   flex-wrap: wrap;
 }
 
@@ -86,6 +83,7 @@
 
 /* Right Action Icons */
 .hm-nav-actions {
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: 20px;
@@ -136,7 +134,7 @@
   line-height: 1;
 }
 
-/* ===== SLIDE-IN DARK H&M MEGA MENU ===== */
+/* ===== SLIDE-IN & SLIDE-OUT DARK H&M MEGA MENU (GPU ACCELERATED) ===== */
 .hm-mega-menu {
   position: absolute;
   left: 0;
@@ -148,18 +146,26 @@
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
   z-index: 890;
   overflow: hidden;
-  animation: hmMegaSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(-28px, 0, 0);
+  will-change: transform, opacity;
+  transition:
+    transform 240ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 200ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0ms linear 240ms;
 }
 
-@keyframes hmMegaSlideIn {
-  from {
-    opacity: 0;
-    transform: translateX(-28px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+.hm-mega-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  transition:
+    transform 300ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 220ms cubic-bezier(0, 0, 0.2, 1),
+    visibility 0ms linear 0ms;
 }
 
 .hm-mega-menu-inner {
@@ -438,7 +444,18 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  animation: hmMegaSlideIn 0.2s ease forwards;
+  animation: hmDrawerSlideIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes hmDrawerSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
 }
 
 .hm-mobile-drawer-head {

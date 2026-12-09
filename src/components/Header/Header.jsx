@@ -181,6 +181,7 @@ const Header = ({ variant = "default" }) => {
   const [searchResults, setSearchResults] = useState([]);
   const [isSearching, setIsSearching] = useState(false);
   const [activeMenu, setActiveMenu] = useState(null);
+  const [lastMenu, setLastMenu] = useState("collections");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const inputRef = useRef(null);
@@ -302,13 +303,14 @@ const Header = ({ variant = "default" }) => {
 
   const handleMenuEnter = (key) => {
     if (menuCloseTimerRef.current) clearTimeout(menuCloseTimerRef.current);
+    setLastMenu(key);
     setActiveMenu(key);
   };
 
   const handleMenuLeave = () => {
     menuCloseTimerRef.current = setTimeout(() => {
       setActiveMenu(null);
-    }, 140);
+    }, 100);
   };
 
   const isTrackOrderPage = location.pathname === "/track-order";
@@ -339,59 +341,60 @@ const Header = ({ variant = "default" }) => {
             <FiMenu />
           </button>
 
-          {/* Left: Red Logo + Category Links */}
-          <div className="hm-nav-left">
-            <Link to="/" className="hm-brand-logo" aria-label="Groomup Home">
-              GROOMUP
-            </Link>
+          {/* Left: Category Links */}
+          {!isTrackOrderPage ? (
+            <nav className="hm-nav-links" aria-label="Primary categories">
+              <Link
+                to="/collection"
+                className={isActivePath("/collection") || activeMenu === "collections" ? "active" : ""}
+                onMouseEnter={() => handleMenuEnter("collections")}
+              >
+                COLLECTIONS
+              </Link>
+              <Link
+                to="/category/tshirts"
+                className={isActivePath("/category/tshirts") || activeMenu === "tshirts" ? "active" : ""}
+                onMouseEnter={() => handleMenuEnter("tshirts")}
+              >
+                T-SHIRTS
+              </Link>
+              <Link
+                to="/category/shirts"
+                className={isActivePath("/category/shirts") || activeMenu === "shirts" ? "active" : ""}
+                onMouseEnter={() => handleMenuEnter("shirts")}
+              >
+                SHIRTS
+              </Link>
+              <Link
+                to="/category/bottoms"
+                className={isActivePath("/category/bottoms") || activeMenu === "bottoms" ? "active" : ""}
+                onMouseEnter={() => handleMenuEnter("bottoms")}
+              >
+                BOTTOMS
+              </Link>
+              <Link
+                to="/category/serum"
+                className={isActivePath("/category/serum") || activeMenu === "serum" ? "active" : ""}
+                onMouseEnter={() => handleMenuEnter("serum")}
+              >
+                SERUM
+              </Link>
+              <Link
+                to="/category/accessories"
+                className={isActivePath("/category/accessories") || activeMenu === "accessories" ? "active" : ""}
+                onMouseEnter={() => handleMenuEnter("accessories")}
+              >
+                ACCESSORIES
+              </Link>
+            </nav>
+          ) : (
+            <div />
+          )}
 
-            {!isTrackOrderPage && (
-              <nav className="hm-nav-links" aria-label="Primary categories">
-                <Link
-                  to="/collection"
-                  className={isActivePath("/collection") || activeMenu === "collections" ? "active" : ""}
-                  onMouseEnter={() => handleMenuEnter("collections")}
-                >
-                  COLLECTIONS
-                </Link>
-                <Link
-                  to="/category/tshirts"
-                  className={isActivePath("/category/tshirts") || activeMenu === "tshirts" ? "active" : ""}
-                  onMouseEnter={() => handleMenuEnter("tshirts")}
-                >
-                  T-SHIRTS
-                </Link>
-                <Link
-                  to="/category/shirts"
-                  className={isActivePath("/category/shirts") || activeMenu === "shirts" ? "active" : ""}
-                  onMouseEnter={() => handleMenuEnter("shirts")}
-                >
-                  SHIRTS
-                </Link>
-                <Link
-                  to="/category/bottoms"
-                  className={isActivePath("/category/bottoms") || activeMenu === "bottoms" ? "active" : ""}
-                  onMouseEnter={() => handleMenuEnter("bottoms")}
-                >
-                  BOTTOMS
-                </Link>
-                <Link
-                  to="/category/serum"
-                  className={isActivePath("/category/serum") || activeMenu === "serum" ? "active" : ""}
-                  onMouseEnter={() => handleMenuEnter("serum")}
-                >
-                  SERUM
-                </Link>
-                <Link
-                  to="/category/accessories"
-                  className={isActivePath("/category/accessories") || activeMenu === "accessories" ? "active" : ""}
-                  onMouseEnter={() => handleMenuEnter("accessories")}
-                >
-                  ACCESSORIES
-                </Link>
-              </nav>
-            )}
-          </div>
+          {/* Center: Bold Red GROOMUP Logo */}
+          <Link to="/" className="hm-brand-logo" aria-label="Groomup Home">
+            GROOMUP
+          </Link>
 
           {/* Right Action Icons (Search, Account, Favourites, Shopping Bag) */}
           <div className="hm-nav-actions">
@@ -453,17 +456,18 @@ const Header = ({ variant = "default" }) => {
           </div>
         </div>
 
-        {/* H&M SLIDE-IN DARK MEGA MENU */}
-        {activeMenu && MEGA_MENUS[activeMenu] && !isTrackOrderPage && (
+        {/* H&M SLIDE-IN & SLIDE-OUT DARK MEGA MENU */}
+        {!isTrackOrderPage && (
           <div
-            className="hm-mega-menu"
-            onMouseEnter={() => handleMenuEnter(activeMenu)}
+            className={`hm-mega-menu ${activeMenu ? "is-open" : ""}`}
+            aria-hidden={!activeMenu}
+            onMouseEnter={() => handleMenuEnter(activeMenu || lastMenu)}
             onMouseLeave={handleMenuLeave}
           >
             <div className="hm-mega-menu-inner">
               <div className="hm-mega-links-col">
                 <ul className="hm-mega-list">
-                  {MEGA_MENUS[activeMenu].primary.map((item) => (
+                  {MEGA_MENUS[lastMenu].primary.map((item) => (
                     <li key={item.label}>
                       <Link to={item.to} onClick={() => setActiveMenu(null)}>
                         {item.label}
@@ -473,7 +477,7 @@ const Header = ({ variant = "default" }) => {
                 </ul>
 
                 <ul className="hm-mega-list hm-mega-list-spaced">
-                  {MEGA_MENUS[activeMenu].secondary.map((item) => (
+                  {MEGA_MENUS[lastMenu].secondary.map((item) => (
                     <li key={item.label}>
                       <Link
                         to={item.to}
@@ -506,7 +510,7 @@ const Header = ({ variant = "default" }) => {
               </div>
 
               <div className="hm-mega-editorial-grid">
-                {MEGA_MENUS[activeMenu].editorial.map((card) => (
+                {MEGA_MENUS[lastMenu].editorial.map((card) => (
                   <Link
                     key={card.title}
                     to={card.to}

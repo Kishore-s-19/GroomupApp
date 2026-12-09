@@ -540,3 +540,13 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+.hm-mobile-auth-link {
+  text-align: left;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--hm-ink);
+  padding: 0;
+}

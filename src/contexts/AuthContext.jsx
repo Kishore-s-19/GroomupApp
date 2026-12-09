@@ -57,6 +57,26 @@ export const AuthProvider = ({ children }) => {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState('signin');
+
+  const openAuthModal = useCallback((mode = 'signin') => {
+    setAuthModalMode(mode === 'register' ? 'register' : 'signin');
+    setAuthModalOpen(true);
+  }, []);
+
+  const closeAuthModal = useCallback(() => {
+    setAuthModalOpen(false);
+    setError(null);
+  }, []);
+
+  useEffect(() => {
+    const handleOpenAuthEvent = (e) => {
+      openAuthModal(e?.detail?.mode || 'signin');
+    };
+    window.addEventListener('groomup:open-auth', handleOpenAuthEvent);
+    return () => window.removeEventListener('groomup:open-auth', handleOpenAuthEvent);
+  }, [openAuthModal]);
 
   const clearAuth = useCallback(() => {
     localStorage.removeItem('groomupUser');
@@ -80,7 +100,7 @@ export const AuthProvider = ({ children }) => {
       
       const timer = setTimeout(() => {
         clearAuth();
-        window.location.href = '/login?expired=true';
+        openAuthModal('signin');
       }, timeout);
 
       return () => clearTimeout(timer);
@@ -172,7 +192,7 @@ export const AuthProvider = ({ children }) => {
     } finally {
       clearAuth();
       setLoading(false);
-      window.location.href = '/login';
+      openAuthModal('signin');
     }
   };
 
@@ -186,6 +206,10 @@ export const AuthProvider = ({ children }) => {
     user,
     loading,
     error,
+    authModalOpen,
+    authModalMode,
+    openAuthModal,
+    closeAuthModal,
     login,
     register,
     logout,

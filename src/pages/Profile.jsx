@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { userService } from "../services/api";
+import { useAuth } from "../contexts/AuthContext";
 import { isAdminAuthenticated } from "../admin/services/adminApi";
 import "../assets/styles/profile.css";
 
@@ -70,6 +71,7 @@ const Profile = () => {
   const initialTab = searchParams.get('tab') || 'profile';
   const [activePage, setActivePage] = useState(initialTab);
   const navigate = useNavigate();
+  const { openAuthModal, logout } = useAuth();
   const [isGuest, setIsGuest] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -189,9 +191,9 @@ const Profile = () => {
   };
 
   const handleLogout = () => {
-    localStorage.removeItem('groomupUser');
     setShowLogoutModal(false);
-    window.location.href = "/login";
+    logout();
+    navigate("/");
   };
 
   const handleAddAddress = () => {
@@ -554,7 +556,7 @@ const Profile = () => {
             </ul>
 
             {isGuest ? (
-              <button className="login-btn" onClick={() => navigate('/login')}>
+              <button className="login-btn" onClick={() => openAuthModal('signin')}>
                 <i className="fas fa-sign-in-alt"></i> LOG IN
               </button>
             ) : (

@@ -114,7 +114,7 @@ const MEGA_MENUS = {
 const TRENDING_SEARCHES = ["T-Shirts", "Serum", "Shirts", "Bottoms", "Accessories"];
 
 const Header = ({ variant = "default" }) => {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, openAuthModal } = useAuth();
   const { cart } = useCart();
   const { favoritesCount } = useFavorites();
 
@@ -374,20 +374,26 @@ const Header = ({ variant = "default" }) => {
               </button>
             )}
 
-            <Link
-              to="/profile"
-              className={`hm-action-btn ${isActivePath("/profile") ? "active" : ""}`}
-              aria-label="Account"
-            >
-              {isAuthenticated ? (
+            {isAuthenticated ? (
+              <Link
+                to="/profile"
+                className={`hm-action-btn ${isActivePath("/profile") ? "active" : ""}`}
+                aria-label="Account"
+              >
                 <FiUserCheck className="hm-action-icon logged-in" />
-              ) : (
+                <span className="hm-action-label">Account</span>
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className="hm-action-btn"
+                onClick={() => openAuthModal("signin")}
+                aria-label="Sign in"
+              >
                 <FiUser className="hm-action-icon" />
-              )}
-              <span className="hm-action-label">
-                {isAuthenticated ? "Account" : "Sign in"}
-              </span>
-            </Link>
+                <span className="hm-action-label">Sign in</span>
+              </button>
+            )}
 
             <Link
               to="/favorites"
@@ -629,9 +635,22 @@ const Header = ({ variant = "default" }) => {
               <Link to="/favorites" onClick={() => setMobileMenuOpen(false)}>
                 Favourites ({favoritesCount})
               </Link>
-              <Link to="/profile" onClick={() => setMobileMenuOpen(false)}>
-                {isAuthenticated ? "My Account" : "Sign in"}
-              </Link>
+              {isAuthenticated ? (
+                <Link to="/profile" onClick={() => setMobileMenuOpen(false)}>
+                  My Account
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="hm-mobile-auth-link"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    openAuthModal("signin");
+                  }}
+                >
+                  Sign in / Join
+                </button>
+              )}
               <Link to="/track-order" onClick={() => setMobileMenuOpen(false)}>Track Order</Link>
               <Link to="/store-locator" onClick={() => setMobileMenuOpen(false)}>Find a Store</Link>
               <Link to="/contact" onClick={() => setMobileMenuOpen(false)}>Customer Service</Link>

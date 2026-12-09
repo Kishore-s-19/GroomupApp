@@ -7,14 +7,15 @@ import '../assets/styles/orders.css';
 
 const Orders = () => {
   const navigate = useNavigate();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, openAuthModal } = useAuth();
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate('/login');
+      openAuthModal('signin');
+      navigate('/');
       return;
     }
 

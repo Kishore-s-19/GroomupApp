@@ -1,5 +1,6 @@
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import RouteLoader from "./components/RouteLoader/RouteLoader";
+import AuthModal from "./components/AuthModal/AuthModal";
 
 // Contexts
 import { AuthProvider } from "./contexts/AuthContext";
@@ -8,8 +9,6 @@ import { FavoritesProvider } from "./contexts/FavoritesContext";
 
 // Pages
 import Home from "./pages/Home";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
 import ShoppingBag from "./pages/ShoppingBag";
 import TrackOrder from "./pages/TrackOrder";
 import StoreLocator from "./pages/StoreLocator";
@@ -31,7 +30,6 @@ import AdminRoute from "./admin/components/AdminRoute";
 
 // Layouts
 import MainLayout from "./layouts/MainLayout";
-import AuthLayout from "./layouts/AuthLayout";
 
 // Global styles
 import "./assets/styles/variables.css";
@@ -46,22 +44,17 @@ const App = () => {
       <CartProvider>
         <FavoritesProvider>
           <Router>
-          <RouteLoader>
-            <Routes>
+            <AuthModal />
+            <RouteLoader>
+              <Routes>
 
-              {/* ADMIN ROUTES (COMPLETELY SEPARATE) */}
-              <Route path="/admin/login" element={<AdminLogin />} />
-              <Route path="/admin/dashboard" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
-              <Route path="/admin/products" element={<AdminRoute><AdminProducts /></AdminRoute>} />
-              <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+                {/* ADMIN ROUTES (COMPLETELY SEPARATE) */}
+                <Route path="/admin/login" element={<AdminLogin />} />
+                <Route path="/admin/dashboard" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
+                <Route path="/admin/products" element={<AdminRoute><AdminProducts /></AdminRoute>} />
+                <Route path="/admin" element={<AdminRoute><AdminDashboard /></AdminRoute>} />
 
-              {/* AUTH ROUTES (NO HEADER / FOOTER) */}
-              <Route element={<AuthLayout />}>
-                <Route path="/login" element={<Login />} />
-                <Route path="/register" element={<Register />} />
-              </Route>
-
-              {/* 🌍 MAIN ROUTES (WITH HEADER / FOOTER) */}
+                {/* MAIN ROUTES (WITH HEADER / FOOTER) */}
               <Route element={<MainLayout />}>
                 <Route path="/" element={<Home />} />
                   <Route path="/category/:category" element={<Home />} />

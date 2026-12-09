@@ -29,7 +29,7 @@ const validatePincode = (pincode) => {
 const Checkout = () => {
   const navigate = useNavigate();
   const { cart, clearCart } = useCart();
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, openAuthModal } = useAuth();
   
   const [formData, setFormData] = useState(() => ({
     firstName: isAuthenticated && user ? sanitizeInput(user.firstName || user.name?.split(' ')[0] || '') : '',
@@ -212,8 +212,7 @@ const Checkout = () => {
     e.preventDefault();
     
     if (!isAuthenticated) {
-      alert('Please sign in to proceed with checkout.');
-      navigate('/login');
+      openAuthModal('signin');
       return;
     }
 

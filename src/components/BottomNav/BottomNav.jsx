@@ -12,7 +12,7 @@ const BottomNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { cart } = useCart();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, openAuthModal } = useAuth();
   const { favoritesCount } = useFavorites();
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -94,9 +94,20 @@ const BottomNav = () => {
           </div>
         </Link>
 
-        <Link to="/profile" className={`bn-item ${isActive("/profile") ? "active" : ""}`} aria-label="Profile">
-          {isAuthenticated ? <FiUserCheck /> : <FiUser />}
-        </Link>
+        {isAuthenticated ? (
+          <Link to="/profile" className={`bn-item ${isActive("/profile") ? "active" : ""}`} aria-label="Profile">
+            <FiUserCheck />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            className="bn-item bn-button"
+            onClick={() => openAuthModal("signin")}
+            aria-label="Sign in"
+          >
+            <FiUser />
+          </button>
+        )}
 
         <Link to="/cart" className={`bn-item ${isActive("/cart") ? "active" : ""}`} aria-label="Bag">
           <div className="bn-cart">

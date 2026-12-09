@@ -127,7 +127,7 @@ api.interceptors.response.use(
 
     if (hadAuthHeader && (status === 401 || status === 403)) {
       localStorage.removeItem('groomupUser');
-      window.location.href = '/login';
+      window.dispatchEvent(new CustomEvent('groomup:open-auth', { detail: { mode: 'signin' } }));
     }
     return Promise.reject(toApiError(error));
   }

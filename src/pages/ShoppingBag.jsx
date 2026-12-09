@@ -1,12 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
+import { useAuth } from '../contexts/AuthContext';
 import { getOrderItemPlaceholder } from '../utils/imageUtils';
 import '../assets/styles/shopping-bag.css'; // Your CSS file
 
 const ShoppingBag = () => {
   const navigate = useNavigate();
   const { cart, updateQuantity, removeFromCart, loading: cartLoading } = useCart();
+  const { isAuthenticated, openAuthModal } = useAuth();
   const [showLoginModal, setShowLoginModal] = useState(false);
   const subtotal = useMemo(() => {
     return cart.reduce((sum, item) => sum + Number(item.price) * item.quantity, 0);
@@ -144,9 +146,17 @@ const ShoppingBag = () => {
           CONTINUE TO CHECKOUT
         </button>
         
-        <div className="sign-in-prompt">
-          <Link to="/login">SIGN IN</Link>
-        </div>
+        {!isAuthenticated && (
+          <div className="sign-in-prompt">
+            <button
+              type="button"
+              onClick={() => openAuthModal('signin')}
+              style={{ textDecoration: 'underline', fontWeight: 700, fontSize: '12px', letterSpacing: '0.08em' }}
+            >
+              SIGN IN
+            </button>
+          </div>
+        )}
         
         <div className="payment-methods">
           <div className="payment-method">VISA</div>
@@ -231,12 +241,28 @@ const ShoppingBag = () => {
                 <button className="login-modal-cancel" onClick={() => setShowLoginModal(false)}>
                   Cancel
                 </button>
-                <button className="login-modal-confirm" onClick={() => navigate('/login')}>
+                <button
+                  className="login-modal-confirm"
+                  onClick={() => {
+                    setShowLoginModal(false);
+                    openAuthModal('signin');
+                  }}
+                >
                   Sign In
                 </button>
               </div>
               <p className="login-modal-register">
-                Don't have an account? <Link to="/register" onClick={() => setShowLoginModal(false)}>Register</Link>
+                Don't have an account?{' '}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowLoginModal(false);
+                    openAuthModal('register');
+                  }}
+                  style={{ textDecoration: 'underline', fontWeight: 700 }}
+                >
+                  Become a member
+                </button>
               </p>
             </div>
           </div>

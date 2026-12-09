@@ -1,0 +1,60 @@
+.hm-route-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(255, 255, 255, 0.94);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: all;
+  animation: hmRouteFade 0.16s ease;
+}
+
+.hm-route-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 100%;
+  background: linear-gradient(90deg, #000000 0%, #e50010 50%, #000000 100%);
+  animation: hmProgressSlide 0.32s ease-out forwards;
+}
+
+.hm-route-logo {
+  font-family: var(--font-hm-sans);
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #e50010;
+  user-select: none;
+  animation: hmLogoPulse 0.32s ease;
+}
+
+@keyframes hmRouteFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes hmProgressSlide {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes hmLogoPulse {
+  0% {
+    opacity: 0.5;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

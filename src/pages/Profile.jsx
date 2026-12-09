@@ -540,10 +540,10 @@ const Profile = () => {
                     <a 
                       onClick={() => navigate('/admin/dashboard')}
                       style={{ 
-                        color: '#c12657', 
+                        color: '#E50010', 
                         fontWeight: 'bold',
-                        borderLeft: '4px solid #c12657',
-                        backgroundColor: '#fff5f8',
+                        borderLeft: '4px solid #E50010',
+                        backgroundColor: '#f4f4f4',
                         cursor: 'pointer'
                       }}
                     >

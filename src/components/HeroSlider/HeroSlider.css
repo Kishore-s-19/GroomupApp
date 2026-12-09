@@ -1,17 +1,9 @@
 .hero {
   position: relative;
-  height: 76vh;
-  min-height: 460px;
-  max-height: 760px;
   width: 100%;
+  height: clamp(420px, 68vh, 660px);
   overflow: hidden;
-  background: #f4f4f4;
-  --hero-content-top: 22%;
-  --hero-content-left: 5%;
-  --hero-content-right: 5%;
-  --hero-content-right-top: 32%;
-  --hero-content-first-left: 5%;
-  --hero-content-first-top: 24%;
+  background: #000000;
 }
 
 .hero-slider {
@@ -24,8 +16,9 @@
   position: absolute;
   inset: 0;
   opacity: 0;
-  transition: opacity 0.65s ease;
+  transition: opacity 0.6s ease;
   pointer-events: none;
+  cursor: pointer;
 }
 
 .hero-slide.active {
@@ -34,91 +27,134 @@
   pointer-events: auto;
 }
 
-.hero-bg,
-.video-container,
-.video-container video {
-  width: 100%;
-  height: 100%;
-}
-
-.hero-bg {
-  background-size: cover;
-  background-position: center;
-  transition: transform 6s ease;
-}
-
-.hero-slide.active .hero-bg {
-  transform: scale(1.03);
-}
-
+/* MEDIA FITTING FOR ALL SLIDES */
+.hero-media,
 .video-container {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
+.hero-slide-img,
 .video-container video {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
+  object-position: center 20%;
+  display: block;
 }
 
-.video-overlay {
+/* Scrim ensures crisp contrast on every slide */
+.hero-scrim {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.25) 55%, rgba(255, 255, 255, 0) 100%);
+  z-index: 1;
+  pointer-events: none;
 }
 
+.hero-scrim-left {
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.62) 0%,
+    rgba(0, 0, 0, 0.28) 48%,
+    rgba(0, 0, 0, 0.05) 100%
+  );
+}
+
+.hero-scrim-right {
+  background: linear-gradient(
+    270deg,
+    rgba(0, 0, 0, 0.62) 0%,
+    rgba(0, 0, 0, 0.28) 48%,
+    rgba(0, 0, 0, 0.05) 100%
+  );
+}
+
+/* HERO CONTENT */
 .hero-content {
   position: absolute;
-  top: var(--hero-content-top);
-  left: var(--hero-content-left);
+  bottom: 64px;
+  left: 5%;
   max-width: 520px;
   z-index: 2;
 }
 
 .hero-content-right {
   left: auto;
-  right: var(--hero-content-right);
-  top: var(--hero-content-right-top);
+  right: 5%;
   text-align: right;
 }
 
 .hero-content h1 {
-  font-size: clamp(2rem, 4.4vw, 3.6rem);
+  font-size: clamp(1.85rem, 4vw, 3.3rem);
   font-weight: 700;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.01em;
   line-height: 1.08;
-  margin-bottom: 14px;
-  color: var(--hm-ink);
+  margin-bottom: 12px;
+  color: #ffffff;
   text-transform: uppercase;
 }
 
 .hero-content p {
   font-size: 15px;
   font-weight: 400;
-  margin-bottom: 24px;
-  color: var(--hm-ink-soft);
+  margin-bottom: 22px;
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .cta-button {
-  background-color: var(--hm-ink);
-  color: var(--hm-white);
-  padding: 13px 30px;
+  background-color: #ffffff;
+  color: #000000;
+  padding: 13px 28px;
   border-radius: 0;
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  border: 1px solid var(--hm-ink);
+  border: 1px solid #ffffff;
   cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .cta-button:hover {
-  background-color: var(--hm-white);
-  color: var(--hm-ink);
+  background-color: #e50010;
+  border-color: #e50010;
+  color: #ffffff;
 }
 
-/* Minimalist H&M Bar Indicators */
-.hero-indicators {
+/* ARROWS */
+.hero-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 5;
+  width: 42px;
+  height: 42px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  transition: background-color var(--transition-fast);
+}
+
+.hero-arrow:hover {
+  background: #e50010;
+}
+
+.hero-arrow.prev {
+  left: 16px;
+}
+
+.hero-arrow.next {
+  right: 16px;
+}
+
+/* SLIDER INDICATORS */
+.slider-indicators {
   position: absolute;
   bottom: 22px;
   left: 50%;
@@ -128,80 +164,46 @@
   z-index: 5;
 }
 
-.hero-indicator,
 .indicator {
-  width: 24px;
+  position: relative;
+  width: 34px;
   height: 3px;
-  border-radius: 0;
-  background: rgba(0, 0, 0, 0.25);
-  border: none;
-  padding: 0;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
   cursor: pointer;
-  transition: background-color var(--transition-fast), width var(--transition-fast);
 }
 
-.hero-indicator.active,
-.indicator.active {
-  width: 38px;
-  background: var(--hm-ink);
-}
-
-.hero-nav-btn,
-.hero-arrow {
+.indicator-progress {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 5;
-  width: 40px;
-  height: 40px;
-  background: rgba(255, 255, 255, 0.88);
-  color: var(--hm-ink);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 18px;
-  transition: background-color var(--transition-fast), color var(--transition-fast);
+  inset: 0;
+  background: #e50010;
+  transform-origin: left;
+  animation: indicatorFill linear forwards;
 }
 
-.hero-nav-btn:hover,
-.hero-arrow:hover {
-  background: var(--hm-ink);
-  color: var(--hm-white);
-}
-
-.hero-nav-prev,
-.hero-arrow.prev {
-  left: 16px;
-}
-
-.hero-nav-next,
-.hero-arrow.next {
-  right: 16px;
+@keyframes indicatorFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
 
 @media (max-width: 768px) {
   .hero {
-    height: 60vh;
-    min-height: 380px;
+    height: 440px;
   }
 
-  .hero-content {
-    top: auto;
-    bottom: 48px;
-    left: 16px;
-    right: 16px;
-    text-align: left;
-  }
-
+  .hero-content,
   .hero-content-right {
     left: 16px;
     right: 16px;
-    top: auto;
     bottom: 48px;
     text-align: left;
+    max-width: none;
   }
 
-  .hero-nav-btn,
   .hero-arrow {
     display: none;
   }

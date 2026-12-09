@@ -134,3 +134,39 @@ img {
     height: 40px;
   }
 }
+
+/* ===== GLOBAL H&M BLACK / WHITE / LOGO-RED THEME ENFORCEMENT ===== */
+body:not(.admin-body) button.primary-btn,
+body:not(.admin-body) .checkout-btn,
+body:not(.admin-body) .place-order-btn,
+body:not(.admin-body) .auth-btn,
+body:not(.admin-body) .login-btn,
+body:not(.admin-body) .submit-btn,
+body:not(.admin-body) .track-btn {
+  background-color: #000000 !important;
+  color: #ffffff !important;
+  border: 1px solid #000000 !important;
+  border-radius: 0 !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-weight: 700;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+body:not(.admin-body) button.primary-btn:hover,
+body:not(.admin-body) .checkout-btn:hover,
+body:not(.admin-body) .place-order-btn:hover,
+body:not(.admin-body) .auth-btn:hover,
+body:not(.admin-body) .login-btn:hover,
+body:not(.admin-body) .submit-btn:hover,
+body:not(.admin-body) .track-btn:hover {
+  background-color: #e50010 !important;
+  border-color: #e50010 !important;
+  color: #ffffff !important;
+}
+
+body:not(.admin-body) input,
+body:not(.admin-body) select,
+body:not(.admin-body) textarea {
+  border-radius: 0 !important;
+}

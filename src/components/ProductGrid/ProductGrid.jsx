@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { productService } from "../../services/api";
@@ -17,10 +17,27 @@ const CATEGORY_LABELS = {
   accessories: "Accessories",
 };
 
+const PRICE_RANGES = [
+  { key: "all", label: "All Prices" },
+  { key: "under999", label: "Under Rs. 999" },
+  { key: "1000to1999", label: "Rs. 1,000 – Rs. 1,999" },
+  { key: "2000plus", label: "Rs. 2,000+" },
+];
+
+const SORT_OPTIONS = [
+  { key: "featured", label: "Sort: Featured" },
+  { key: "price_asc", label: "Price: Low to High" },
+  { key: "price_desc", label: "Price: High to Low" },
+  { key: "name_asc", label: "Name: A–Z" },
+];
+
 const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
   const [category, setCategory] = useState(selectedCategory ?? "all");
+  const [priceRange, setPriceRange] = useState("all");
+  const [sortBy, setSortBy] = useState("featured");
+  const [inStockOnly, setInStockOnly] = useState(false);
+
   const [allProducts, setAllProducts] = useState([]);
-  const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [poppedId, setPoppedId] = useState(null);
@@ -53,7 +70,7 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
     fetchProducts();
   }, []);
 
-  useEffect(() => {
+  const products = useMemo(() => {
     const normalize = (s) =>
       String(s ?? "")
         .toLowerCase()
@@ -77,21 +94,44 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
       return pc;
     };
 
-    if (category === "all") {
-      setProducts(allProducts);
-    } else {
-      const next = allProducts.filter((p) => {
-        const detected = detectCategory(p?.category);
-        if (!detected) return false;
-        return detected === category;
-      });
-      setProducts(next);
+    let filtered = allProducts;
+
+    if (category !== "all") {
+      filtered = filtered.filter((p) => detectCategory(p?.category) === category);
     }
 
+    if (priceRange === "under999") {
+      filtered = filtered.filter((p) => Number(p.price || 0) < 1000);
+    } else if (priceRange === "1000to1999") {
+      filtered = filtered.filter((p) => {
+        const pr = Number(p.price || 0);
+        return pr >= 1000 && pr <= 1999;
+      });
+    } else if (priceRange === "2000plus") {
+      filtered = filtered.filter((p) => Number(p.price || 0) >= 2000);
+    }
+
+    if (inStockOnly) {
+      filtered = filtered.filter((p) => Number(p.stockQuantity ?? 1) > 0);
+    }
+
+    const sorted = [...filtered];
+    if (sortBy === "price_asc") {
+      sorted.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+    } else if (sortBy === "price_desc") {
+      sorted.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
+    } else if (sortBy === "name_asc") {
+      sorted.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+    }
+
+    return sorted;
+  }, [allProducts, category, priceRange, inStockOnly, sortBy]);
+
+  useEffect(() => {
     if (!loading && allProducts.length > 0 && hasScrollPosition()) {
       restoreScrollPosition();
     }
-  }, [category, allProducts, loading]);
+  }, [allProducts, loading]);
 
   const handleCategoryChange = (nextCategory) => {
     setCategory(nextCategory);
@@ -100,10 +140,19 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
     }
   };
 
+  const hasActiveFilters =
+    category !== "all" || priceRange !== "all" || inStockOnly || sortBy !== "featured";
+
+  const resetAllFilters = () => {
+    handleCategoryChange("all");
+    setPriceRange("all");
+    setSortBy("featured");
+    setInStockOnly(false);
+  };
+
   const goToProductDetail = (product) => {
     const idNum = Number(product?.id);
     const dbId = Number.isFinite(idNum) ? idNum : null;
-
     if (dbId) {
       saveScrollPosition();
       navigate(`/product/${dbId}`);
@@ -139,17 +188,66 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
         </div>
       </div>
 
-      <div className="product-filters">
-        {Object.keys(CATEGORY_LABELS).map((key) => (
-          <button
-            key={key}
-            className={`product-filter-btn ${category === key ? "active" : ""}`}
-            onClick={() => handleCategoryChange(key)}
-            disabled={loading && allProducts.length === 0}
+      {/* Category Filter Tabs + Rich Controls */}
+      <div className="hm-filter-toolbar">
+        <div className="product-filters">
+          {Object.keys(CATEGORY_LABELS).map((key) => (
+            <button
+              key={key}
+              className={`product-filter-btn ${category === key ? "active" : ""}`}
+              onClick={() => handleCategoryChange(key)}
+              disabled={loading && allProducts.length === 0}
+            >
+              {key === "all" ? "All" : CATEGORY_LABELS[key]}
+            </button>
+          ))}
+        </div>
+
+        <div className="hm-filter-controls">
+          <select
+            className="hm-filter-select"
+            value={priceRange}
+            onChange={(e) => setPriceRange(e.target.value)}
+            aria-label="Filter by price"
           >
-            {key === "all" ? "All" : CATEGORY_LABELS[key]}
+            {PRICE_RANGES.map((r) => (
+              <option key={r.key} value={r.key}>
+                {r.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            className="hm-filter-select"
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Sort products"
+          >
+            {SORT_OPTIONS.map((s) => (
+              <option key={s.key} value={s.key}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+
+          <button
+            type="button"
+            className={`hm-stock-toggle ${inStockOnly ? "active" : ""}`}
+            onClick={() => setInStockOnly((v) => !v)}
+          >
+            In Stock Only
           </button>
-        ))}
+
+          {hasActiveFilters && (
+            <button
+              type="button"
+              className="hm-reset-filters-btn"
+              onClick={resetAllFilters}
+            >
+              Reset
+            </button>
+          )}
+        </div>
       </div>
 
       {showLoadingTransition ? (
@@ -242,7 +340,9 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
               );
             })
           ) : (
-            <div className="no-products">No products found in this category.</div>
+            <div className="no-products">
+              No products match your selected filters.
+            </div>
           )}
         </div>
       )}

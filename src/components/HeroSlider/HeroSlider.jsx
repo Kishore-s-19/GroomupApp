@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react";
+import { FiChevronLeft, FiChevronRight } from "react-icons/fi";
 import "./HeroSlider.css";
 
 const SLIDE_INTERVAL = 5500;
@@ -23,6 +24,7 @@ const slides = [
     description: "Laid-back comfort meets effortless charm",
     cta: "Shop T-Shirts",
     align: "left",
+    objectPosition: "center center",
     category: "tshirts",
   },
   {
@@ -33,7 +35,7 @@ const slides = [
     description: "From casual to formal, find your perfect style",
     cta: "Shop Shirts",
     align: "left",
-    fit: "editorial",
+    objectPosition: "center 20%",
     category: "shirts",
   },
   {
@@ -44,7 +46,7 @@ const slides = [
     description: "From casual to formal, find your perfect fit",
     cta: "Shop Bottoms",
     align: "right",
-    fit: "editorial",
+    objectPosition: "center 20%",
     category: "bottoms",
   },
 ];
@@ -70,11 +72,13 @@ const HeroSlider = ({ onCategoryChange }) => {
     startAutoSlide();
   };
 
-  const goToPrevSlide = () => {
+  const goToPrevSlide = (e) => {
+    if (e) e.stopPropagation();
     goToSlide((currentSlide - 1 + slides.length) % slides.length);
   };
 
-  const goToNextSlide = () => {
+  const goToNextSlide = (e) => {
+    if (e) e.stopPropagation();
     goToSlide((currentSlide + 1) % slides.length);
   };
 
@@ -108,36 +112,26 @@ const HeroSlider = ({ onCategoryChange }) => {
   }, []);
 
   const handleTouchStart = (e) => {
-    if (!isMobile) return;
-    if (!e.touches || e.touches.length !== 1) return;
+    if (!isMobile || !e.touches || e.touches.length !== 1) return;
     didSwipeRef.current = false;
     touchStartXRef.current = e.touches[0].clientX;
     touchStartYRef.current = e.touches[0].clientY;
   };
 
   const handleTouchEnd = (e) => {
-    if (!isMobile) return;
-    if (touchStartXRef.current == null || touchStartYRef.current == null) return;
-
+    if (!isMobile || touchStartXRef.current == null || touchStartYRef.current == null) return;
     const changed = e.changedTouches && e.changedTouches[0];
     if (!changed) return;
 
     const dx = changed.clientX - touchStartXRef.current;
     const dy = changed.clientY - touchStartYRef.current;
-
     touchStartXRef.current = null;
     touchStartYRef.current = null;
 
-    if (Math.abs(dx) < 45) return;
-    if (Math.abs(dy) > Math.abs(dx) * 0.7) return;
-
+    if (Math.abs(dx) < 45 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
     didSwipeRef.current = true;
-
-    if (dx < 0) {
-      goToPrevSlide();
-    } else {
-      goToNextSlide();
-    }
+    if (dx < 0) goToNextSlide();
+    else goToPrevSlide();
   };
 
   return (
@@ -154,45 +148,69 @@ const HeroSlider = ({ onCategoryChange }) => {
             onClick={() => handleSlideClick(slide)}
           >
             {slide.type === "video" ? (
-              <div
-                className="video-container"
-              >
+              <div className="video-container">
                 <video autoPlay muted loop playsInline>
                   <source src={slide.src} />
                 </video>
               </div>
             ) : (
-              <div
-                className={`hero-bg ${
-                  index === 2
-                    ? "hero-bg-2"
-                    : index === 3
-                    ? "hero-bg-3"
-                    : ""
-                }`}
-                style={{ backgroundImage: `url(${slide.src})` }}
-              />
-
-
-
+              <div className="hero-media">
+                <img
+                  src={slide.src}
+                  alt={slide.title}
+                  className="hero-slide-img"
+                  style={{ objectPosition: slide.objectPosition || "center 20%" }}
+                />
+              </div>
             )}
+
+            <div
+              className={`hero-scrim ${
+                slide.align === "right" ? "hero-scrim-right" : "hero-scrim-left"
+              }`}
+            />
 
             <div
               className={`hero-content ${
                 slide.align === "right"
                   ? "hero-content-right"
                   : "hero-content-left"
-              }
-              ${index === 0 ? "hero-content-first" : ""
-
-              } hero-text-slide-${slide.id}`}
+              }`}
             >
               <h1>{slide.title}</h1>
               <p>{slide.description}</p>
+              <button
+                type="button"
+                className="cta-button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleSlideClick(slide);
+                }}
+              >
+                {slide.cta}
+              </button>
             </div>
           </div>
         ))}
       </div>
+
+      {/* PREV / NEXT ARROWS */}
+      <button
+        type="button"
+        className="hero-arrow prev"
+        onClick={goToPrevSlide}
+        aria-label="Previous slide"
+      >
+        <FiChevronLeft />
+      </button>
+      <button
+        type="button"
+        className="hero-arrow next"
+        onClick={goToNextSlide}
+        aria-label="Next slide"
+      >
+        <FiChevronRight />
+      </button>
 
       {/* SLIDER INDICATORS */}
       <div className="slider-indicators">

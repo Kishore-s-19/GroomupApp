@@ -18,94 +18,152 @@ import { getSearchPlaceholder, getProductImage } from "../../utils/imageUtils";
 
 const MEGA_MENUS = {
   collections: {
-    title: "Collections",
-    columns: [
+    primary: [
+      { label: "NEW IN", to: "/collection" },
+      { label: "EVERYDAY ESSENTIALS", to: "/category/tshirts" },
+      { label: "SHIRTS | OVERSHIRTS", to: "/category/shirts" },
+      { label: "BOTTOMS | DENIM", to: "/category/bottoms" },
+    ],
+    secondary: [
+      { label: "CLOTHING", to: "/collection" },
+      { label: "SERUM & GROOMING", to: "/category/serum" },
+      { label: "ACCESSORIES", to: "/category/accessories" },
+      { label: "FAVOURITES", to: "/favorites" },
+      { label: "SALE", to: "/collection", isSale: true },
+    ],
+    editorial: [
       {
-        heading: "New & Featured",
-        links: [
-          { label: "New Arrivals", to: "/" },
-          { label: "Best Sellers", to: "/category/tshirts" },
-          { label: "Grooming Essentials", to: "/category/serum" },
-          { label: "Everyday Basics", to: "/category/shirts" },
-        ],
+        title: "OUTERWEAR & SHIRTS",
+        to: "/category/shirts",
+        img: "https://image.hm.com/content/dam/global_campaigns/season_02/men/ms42e7/MS42E7-16x9-top-outerwear-edit.jpg?imwidth=960",
       },
       {
-        heading: "Shop by Department",
-        links: [
-          { label: "T-Shirts", to: "/category/tshirts" },
-          { label: "Shirts", to: "/category/shirts" },
-          { label: "Bottoms", to: "/category/bottoms" },
-          { label: "Serum & Skincare", to: "/category/serum" },
-          { label: "Accessories", to: "/category/accessories" },
-        ],
+        title: "NEW SEASON BOTTOMS",
+        to: "/category/bottoms",
+        img: "https://image.hm.com/content/dam/global_campaigns/season_02/men/1032b/1032B-16x9.jpg?imwidth=960",
       },
     ],
   },
   tshirts: {
-    title: "T-Shirts",
-    columns: [
+    primary: [
+      { label: "ALL T-SHIRTS", to: "/category/tshirts" },
+      { label: "RELAXED & OVERSIZED", to: "/search?q=oversized" },
+      { label: "CREW NECK BASICS", to: "/search?q=t-shirt" },
+      { label: "GRAPHIC TEES", to: "/search?q=graphic" },
+    ],
+    secondary: [
+      { label: "NEW ARRIVALS", to: "/category/tshirts" },
+      { label: "EVERYDAY MULTIPACKS", to: "/category/tshirts" },
+      { label: "SALE", to: "/category/tshirts", isSale: true },
+    ],
+    editorial: [
       {
-        heading: "Styles",
-        links: [
-          { label: "All T-Shirts", to: "/category/tshirts" },
-          { label: "Relaxed & Oversized", to: "/search?q=oversized" },
-          { label: "Crew Neck Basics", to: "/search?q=t-shirt" },
-          { label: "Graphic Tees", to: "/search?q=graphic" },
-        ],
+        title: "EASY T-SHIRTS",
+        to: "/category/tshirts",
+        img: "https://www.maincharacterindia.com/cdn/shop/files/Artboard_1_2x_2e728aff-0c23-42c7-9ce0-2956f8154cec.jpg?v=1756897634&width=960",
+      },
+      {
+        title: "LAYERING ESSENTIALS",
+        to: "/category/shirts",
+        img: "https://image.hm.com/content/dam/global_campaigns/season_02/men/ms42e7/MS42E7-16x9-top-outerwear-edit.jpg?imwidth=960",
       },
     ],
   },
   shirts: {
-    title: "Shirts",
-    columns: [
+    primary: [
+      { label: "ALL SHIRTS", to: "/category/shirts" },
+      { label: "LINEN & COTTON", to: "/search?q=shirt" },
+      { label: "TAILORED & FORMAL", to: "/search?q=formal" },
+      { label: "CASUAL OVERSHIRTS", to: "/search?q=casual" },
+    ],
+    secondary: [
+      { label: "NEW IN SHIRTS", to: "/category/shirts" },
+      { label: "SHIRT JACKETS", to: "/category/shirts" },
+      { label: "SALE", to: "/category/shirts", isSale: true },
+    ],
+    editorial: [
       {
-        heading: "Styles",
-        links: [
-          { label: "All Shirts", to: "/category/shirts" },
-          { label: "Linen & Cotton", to: "/search?q=shirt" },
-          { label: "Formal & Tailored", to: "/search?q=formal" },
-          { label: "Casual Overshirts", to: "/search?q=casual" },
-        ],
+        title: "SHIRTS | SHIRT JACKETS",
+        to: "/category/shirts",
+        img: "https://image.hm.com/content/dam/global_campaigns/season_02/men/ms42e7/MS42E7-16x9-top-outerwear-edit.jpg?imwidth=960",
+      },
+      {
+        title: "PAIR WITH TROUSERS",
+        to: "/category/bottoms",
+        img: "https://image.hm.com/content/dam/global_campaigns/season_02/men/1032b/1032B-16x9.jpg?imwidth=960",
       },
     ],
   },
   bottoms: {
-    title: "Bottoms",
-    columns: [
+    primary: [
+      { label: "ALL BOTTOMS", to: "/category/bottoms" },
+      { label: "TAILORED TROUSERS", to: "/search?q=trouser" },
+      { label: "RELAXED CHINOS", to: "/search?q=chino" },
+      { label: "DENIM & JEANS", to: "/search?q=jean" },
+    ],
+    secondary: [
+      { label: "SLIM & REGULAR FIT", to: "/category/bottoms" },
+      { label: "LOOSE FIT", to: "/category/bottoms" },
+      { label: "SALE", to: "/category/bottoms", isSale: true },
+    ],
+    editorial: [
       {
-        heading: "Fits",
-        links: [
-          { label: "All Bottoms", to: "/category/bottoms" },
-          { label: "Tailored Trousers", to: "/search?q=trouser" },
-          { label: "Relaxed Chinos", to: "/search?q=chino" },
-          { label: "Denim & Jeans", to: "/search?q=jean" },
-        ],
+        title: "JEANS & TROUSERS",
+        to: "/category/bottoms",
+        img: "https://image.hm.com/content/dam/global_campaigns/season_02/men/1032b/1032B-16x9.jpg?imwidth=960",
+      },
+      {
+        title: "COMPLETE THE LOOK",
+        to: "/category/shirts",
+        img: "https://image.hm.com/content/dam/global_campaigns/season_02/men/ms42e7/MS42E7-16x9-top-outerwear-edit.jpg?imwidth=960",
       },
     ],
   },
   serum: {
-    title: "Serum & Grooming",
-    columns: [
+    primary: [
+      { label: "ALL SERUMS", to: "/category/serum" },
+      { label: "HAIR & BEARD CARE", to: "/search?q=hair" },
+      { label: "SKIN GLOW SERUMS", to: "/search?q=skin" },
+    ],
+    secondary: [
+      { label: "DAILY ROUTINES", to: "/category/serum" },
+      { label: "GROOMING BESTSELLERS", to: "/category/serum" },
+      { label: "SALE", to: "/category/serum", isSale: true },
+    ],
+    editorial: [
       {
-        heading: "Personal Care",
-        links: [
-          { label: "All Serums", to: "/category/serum" },
-          { label: "Hair & Beard Care", to: "/search?q=hair" },
-          { label: "Skin Glow Serums", to: "/search?q=skin" },
-        ],
+        title: "ADVANCED HAIR SERUMS",
+        to: "/category/serum",
+        img: "https://image.hm.com/content/dam/global_campaigns/season_02/men/ms42e7/MS42E7-16x9-top-outerwear-edit.jpg?imwidth=960",
+      },
+      {
+        title: "SKIN CARE ESSENTIALS",
+        to: "/category/serum",
+        img: "https://image.hm.com/content/dam/global_campaigns/season_02/men/1032b/1032B-16x9.jpg?imwidth=960",
       },
     ],
   },
   accessories: {
-    title: "Accessories",
-    columns: [
+    primary: [
+      { label: "ALL ACCESSORIES", to: "/category/accessories" },
+      { label: "CAPS & HEADWEAR", to: "/search?q=cap" },
+      { label: "BAGS & CARRY", to: "/search?q=bag" },
+    ],
+    secondary: [
+      { label: "EVERYDAY ADD-ONS", to: "/category/accessories" },
+      { label: "GIFT IDEAS", to: "/category/accessories" },
+      { label: "SALE", to: "/category/accessories", isSale: true },
+    ],
+    editorial: [
       {
-        heading: "Finishing Touches",
-        links: [
-          { label: "All Accessories", to: "/category/accessories" },
-          { label: "Caps & Bags", to: "/search?q=cap" },
-          { label: "Everyday Carry", to: "/search?q=accessories" },
-        ],
+        title: "EVERYDAY ACCESSORIES",
+        to: "/category/accessories",
+        img: "https://www.maincharacterindia.com/cdn/shop/files/Artboard_1_2x_2e728aff-0c23-42c7-9ce0-2956f8154cec.jpg?v=1756897634&width=960",
+      },
+      {
+        title: "NEW SEASON EDIT",
+        to: "/category/shirts",
+        img: "https://image.hm.com/content/dam/global_campaigns/season_02/men/ms42e7/MS42E7-16x9-top-outerwear-edit.jpg?imwidth=960",
       },
     ],
   },
@@ -165,14 +223,12 @@ const Header = ({ variant = "default" }) => {
     };
   }, [searchOpen, loadInitialProducts]);
 
-  // Close overlays on route change
   useEffect(() => {
     setSearchOpen(false);
     setActiveMenu(null);
     setMobileMenuOpen(false);
   }, [location.pathname, location.search]);
 
-  // Close search on Escape
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -252,7 +308,7 @@ const Header = ({ variant = "default" }) => {
   const handleMenuLeave = () => {
     menuCloseTimerRef.current = setTimeout(() => {
       setActiveMenu(null);
-    }, 120);
+    }, 140);
   };
 
   const isTrackOrderPage = location.pathname === "/track-order";
@@ -260,42 +316,18 @@ const Header = ({ variant = "default" }) => {
 
   return (
     <>
-      {/* TOP PROMO STRIP */}
+      {/* H&M TOP PROMO BAR */}
       {location.pathname === "/" && (
         <div className="hm-promo-bar">
-          <div className="hm-promo-track">
-            <span>MEMBERSHIP: 10% OFF YOUR FIRST ORDER</span>
-            <span className="hm-promo-dot">•</span>
-            <span>FREE SHIPPING ABOVE RS. 999</span>
-            <span className="hm-promo-dot">•</span>
-            <span>DISPATCHED WITHIN 2 HOURS</span>
-          </div>
+          <span>HOODIES, TEES &amp; SERUMS FROM RS. 499 • FREE SHIPPING ABOVE RS. 999</span>
         </div>
       )}
 
-      {/* MAIN H&M-STYLE HEADER */}
+      {/* DARK BLACK H&M HEADER */}
       <header
         className={`hm-header header-${variant}`}
         onMouseLeave={handleMenuLeave}
       >
-        {/* TOP UTILITY BAR */}
-        <div className="hm-utility-bar">
-          <div className="hm-utility-left">
-            <Link to="/contact">Customer Service</Link>
-            <Link to="/store-locator">Find a store</Link>
-            <Link
-              to="/track-order"
-              className={isTrackOrderPage ? "active" : ""}
-            >
-              Track Order
-            </Link>
-          </div>
-          <div className="hm-utility-right">
-            <span>Groomup India (INR ₹)</span>
-          </div>
-        </div>
-
-        {/* MAIN NAV ROW */}
         <div className="hm-nav-row">
           {/* Mobile Menu Trigger */}
           <button
@@ -307,60 +339,61 @@ const Header = ({ variant = "default" }) => {
             <FiMenu />
           </button>
 
-          {/* Left Category Links (Desktop) */}
-          {!isTrackOrderPage && (
-            <nav className="hm-nav-links" aria-label="Primary categories">
-              <Link
-                to="/"
-                className={isActivePath("/") ? "active" : ""}
-                onMouseEnter={() => handleMenuEnter("collections")}
-              >
-                Collections
-              </Link>
-              <Link
-                to="/category/tshirts"
-                className={isActivePath("/category/tshirts") ? "active" : ""}
-                onMouseEnter={() => handleMenuEnter("tshirts")}
-              >
-                T-Shirts
-              </Link>
-              <Link
-                to="/category/shirts"
-                className={isActivePath("/category/shirts") ? "active" : ""}
-                onMouseEnter={() => handleMenuEnter("shirts")}
-              >
-                Shirts
-              </Link>
-              <Link
-                to="/category/bottoms"
-                className={isActivePath("/category/bottoms") ? "active" : ""}
-                onMouseEnter={() => handleMenuEnter("bottoms")}
-              >
-                Bottoms
-              </Link>
-              <Link
-                to="/category/serum"
-                className={isActivePath("/category/serum") ? "active" : ""}
-                onMouseEnter={() => handleMenuEnter("serum")}
-              >
-                Serum
-              </Link>
-              <Link
-                to="/category/accessories"
-                className={isActivePath("/category/accessories") ? "active" : ""}
-                onMouseEnter={() => handleMenuEnter("accessories")}
-              >
-                Accessories
-              </Link>
-            </nav>
-          )}
+          {/* Left: Red Logo + Category Links */}
+          <div className="hm-nav-left">
+            <Link to="/" className="hm-brand-logo" aria-label="Groomup Home">
+              GROOMUP
+            </Link>
 
-          {/* Centered Iconic H&M-Style Red Brand Logo */}
-          <Link to="/" className="hm-brand-logo" aria-label="Groomup Home">
-            GROOMUP
-          </Link>
+            {!isTrackOrderPage && (
+              <nav className="hm-nav-links" aria-label="Primary categories">
+                <Link
+                  to="/collection"
+                  className={isActivePath("/collection") || activeMenu === "collections" ? "active" : ""}
+                  onMouseEnter={() => handleMenuEnter("collections")}
+                >
+                  COLLECTIONS
+                </Link>
+                <Link
+                  to="/category/tshirts"
+                  className={isActivePath("/category/tshirts") || activeMenu === "tshirts" ? "active" : ""}
+                  onMouseEnter={() => handleMenuEnter("tshirts")}
+                >
+                  T-SHIRTS
+                </Link>
+                <Link
+                  to="/category/shirts"
+                  className={isActivePath("/category/shirts") || activeMenu === "shirts" ? "active" : ""}
+                  onMouseEnter={() => handleMenuEnter("shirts")}
+                >
+                  SHIRTS
+                </Link>
+                <Link
+                  to="/category/bottoms"
+                  className={isActivePath("/category/bottoms") || activeMenu === "bottoms" ? "active" : ""}
+                  onMouseEnter={() => handleMenuEnter("bottoms")}
+                >
+                  BOTTOMS
+                </Link>
+                <Link
+                  to="/category/serum"
+                  className={isActivePath("/category/serum") || activeMenu === "serum" ? "active" : ""}
+                  onMouseEnter={() => handleMenuEnter("serum")}
+                >
+                  SERUM
+                </Link>
+                <Link
+                  to="/category/accessories"
+                  className={isActivePath("/category/accessories") || activeMenu === "accessories" ? "active" : ""}
+                  onMouseEnter={() => handleMenuEnter("accessories")}
+                >
+                  ACCESSORIES
+                </Link>
+              </nav>
+            )}
+          </div>
 
-          {/* Right Action Icons (Search, Account, Favorites, Shopping Bag) */}
+          {/* Right Action Icons (Search, Account, Favourites, Shopping Bag) */}
           <div className="hm-nav-actions">
             {!isTrackOrderPage && (
               <button
@@ -370,7 +403,6 @@ const Header = ({ variant = "default" }) => {
                 aria-label="Search products"
               >
                 <FiSearch className="hm-action-icon" />
-                <span className="hm-action-label">Search</span>
               </button>
             )}
 
@@ -381,7 +413,6 @@ const Header = ({ variant = "default" }) => {
                 aria-label="Account"
               >
                 <FiUserCheck className="hm-action-icon logged-in" />
-                <span className="hm-action-label">Account</span>
               </Link>
             ) : (
               <button
@@ -391,14 +422,13 @@ const Header = ({ variant = "default" }) => {
                 aria-label="Sign in"
               >
                 <FiUser className="hm-action-icon" />
-                <span className="hm-action-label">Sign in</span>
               </button>
             )}
 
             <Link
               to="/favorites"
               className={`hm-action-btn ${isActivePath("/favorites") ? "active" : ""}`}
-              aria-label="Favorites"
+              aria-label="Favourites"
             >
               <span className="hm-icon-badge-wrap">
                 <FiHeart className="hm-action-icon" />
@@ -406,7 +436,6 @@ const Header = ({ variant = "default" }) => {
                   <span className="hm-count-badge">{favoritesCount}</span>
                 )}
               </span>
-              <span className="hm-action-label">Favourites</span>
             </Link>
 
             <Link
@@ -420,12 +449,11 @@ const Header = ({ variant = "default" }) => {
                   <span className="hm-count-badge">{cart.length}</span>
                 )}
               </span>
-              <span className="hm-action-label">Shopping bag</span>
             </Link>
           </div>
         </div>
 
-        {/* DESKTOP MEGA MENU DROPDOWN */}
+        {/* H&M SLIDE-IN DARK MEGA MENU */}
         {activeMenu && MEGA_MENUS[activeMenu] && !isTrackOrderPage && (
           <div
             className="hm-mega-menu"
@@ -433,46 +461,71 @@ const Header = ({ variant = "default" }) => {
             onMouseLeave={handleMenuLeave}
           >
             <div className="hm-mega-menu-inner">
-              {MEGA_MENUS[activeMenu].columns.map((col) => (
-                <div className="hm-mega-col" key={col.heading}>
-                  <h4>{col.heading}</h4>
-                  <ul>
-                    {col.links.map((item) => (
-                      <li key={item.label}>
-                        <Link to={item.to} onClick={() => setActiveMenu(null)}>
-                          {item.label}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-              <div className="hm-mega-col hm-mega-editorial">
-                <h4>Quick Access</h4>
-                <ul>
+              <div className="hm-mega-links-col">
+                <ul className="hm-mega-list">
+                  {MEGA_MENUS[activeMenu].primary.map((item) => (
+                    <li key={item.label}>
+                      <Link to={item.to} onClick={() => setActiveMenu(null)}>
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+
+                <ul className="hm-mega-list hm-mega-list-spaced">
+                  {MEGA_MENUS[activeMenu].secondary.map((item) => (
+                    <li key={item.label}>
+                      <Link
+                        to={item.to}
+                        className={item.isSale ? "hm-sale-link" : ""}
+                        onClick={() => setActiveMenu(null)}
+                      >
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+
+                <ul className="hm-mega-list hm-mega-list-utility">
                   <li>
-                    <Link to="/favorites" onClick={() => setActiveMenu(null)}>
-                      My Favourites ({favoritesCount})
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/track-order" onClick={() => setActiveMenu(null)}>
-                      Track Order
+                    <Link to="/contact" onClick={() => setActiveMenu(null)}>
+                      CUSTOMER SERVICE
                     </Link>
                   </li>
                   <li>
                     <Link to="/store-locator" onClick={() => setActiveMenu(null)}>
-                      Find a Store
+                      FIND A STORE
+                    </Link>
+                  </li>
+                  <li>
+                    <Link to="/track-order" onClick={() => setActiveMenu(null)}>
+                      TRACK ORDER
                     </Link>
                   </li>
                 </ul>
+              </div>
+
+              <div className="hm-mega-editorial-grid">
+                {MEGA_MENUS[activeMenu].editorial.map((card) => (
+                  <Link
+                    key={card.title}
+                    to={card.to}
+                    className="hm-mega-editorial-card"
+                    onClick={() => setActiveMenu(null)}
+                  >
+                    <div className="hm-mega-editorial-img">
+                      <img src={card.img} alt={card.title} loading="lazy" />
+                    </div>
+                    <span>{card.title}</span>
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
         )}
       </header>
 
-      {/* H&M FULL-WIDTH SEARCH OVERLAY */}
+      {/* FULL-WIDTH SEARCH OVERLAY */}
       {searchOpen && (
         <div
           className="hm-search-overlay"
@@ -518,7 +571,6 @@ const Header = ({ variant = "default" }) => {
               </button>
             </form>
 
-            {/* Trending Quick Pills */}
             <div className="hm-search-trending">
               <span className="hm-trending-label">TRENDING SEARCHES</span>
               <div className="hm-trending-pills">
@@ -538,7 +590,6 @@ const Header = ({ variant = "default" }) => {
               </div>
             </div>
 
-            {/* Live Search Results */}
             <div className="hm-search-results-area">
               {isSearching ? (
                 <div className="hm-search-status">Searching products...</div>
@@ -604,7 +655,7 @@ const Header = ({ variant = "default" }) => {
         </div>
       )}
 
-      {/* MOBILE DRAWER MENU */}
+      {/* DARK MOBILE SLIDE-IN DRAWER */}
       {mobileMenuOpen && (
         <div
           className="hm-mobile-drawer-backdrop"
@@ -625,19 +676,19 @@ const Header = ({ variant = "default" }) => {
               </button>
             </div>
             <nav className="hm-mobile-drawer-links">
-              <Link to="/" onClick={() => setMobileMenuOpen(false)}>Collections</Link>
-              <Link to="/category/tshirts" onClick={() => setMobileMenuOpen(false)}>T-Shirts</Link>
-              <Link to="/category/shirts" onClick={() => setMobileMenuOpen(false)}>Shirts</Link>
-              <Link to="/category/bottoms" onClick={() => setMobileMenuOpen(false)}>Bottoms</Link>
-              <Link to="/category/serum" onClick={() => setMobileMenuOpen(false)}>Serum</Link>
-              <Link to="/category/accessories" onClick={() => setMobileMenuOpen(false)}>Accessories</Link>
+              <Link to="/collection" onClick={() => setMobileMenuOpen(false)}>COLLECTIONS</Link>
+              <Link to="/category/tshirts" onClick={() => setMobileMenuOpen(false)}>T-SHIRTS</Link>
+              <Link to="/category/shirts" onClick={() => setMobileMenuOpen(false)}>SHIRTS</Link>
+              <Link to="/category/bottoms" onClick={() => setMobileMenuOpen(false)}>BOTTOMS</Link>
+              <Link to="/category/serum" onClick={() => setMobileMenuOpen(false)}>SERUM</Link>
+              <Link to="/category/accessories" onClick={() => setMobileMenuOpen(false)}>ACCESSORIES</Link>
               <div className="hm-mobile-divider" />
               <Link to="/favorites" onClick={() => setMobileMenuOpen(false)}>
-                Favourites ({favoritesCount})
+                FAVOURITES ({favoritesCount})
               </Link>
               {isAuthenticated ? (
                 <Link to="/profile" onClick={() => setMobileMenuOpen(false)}>
-                  My Account
+                  MY ACCOUNT
                 </Link>
               ) : (
                 <button
@@ -648,12 +699,12 @@ const Header = ({ variant = "default" }) => {
                     openAuthModal("signin");
                   }}
                 >
-                  Sign in / Join
+                  SIGN IN / JOIN
                 </button>
               )}
-              <Link to="/track-order" onClick={() => setMobileMenuOpen(false)}>Track Order</Link>
-              <Link to="/store-locator" onClick={() => setMobileMenuOpen(false)}>Find a Store</Link>
-              <Link to="/contact" onClick={() => setMobileMenuOpen(false)}>Customer Service</Link>
+              <Link to="/track-order" onClick={() => setMobileMenuOpen(false)}>TRACK ORDER</Link>
+              <Link to="/store-locator" onClick={() => setMobileMenuOpen(false)}>FIND A STORE</Link>
+              <Link to="/contact" onClick={() => setMobileMenuOpen(false)}>CUSTOMER SERVICE</Link>
             </nav>
           </aside>
         </div>

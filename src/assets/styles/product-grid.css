@@ -343,3 +343,26 @@
   background: var(--hm-red);
   color: var(--hm-white);
 }
+
+/* ===== H&M SINGLE-LINE PICTURE-FIRST CATEGORY GRID POLISH ===== */
+.product-info {
+  padding: 8px 2px 4px;
+}
+
+.product-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 600px) {
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 8px;
+  }
+
+  .product-title,
+  .product-price {
+    font-size: 11px;
+  }
+}

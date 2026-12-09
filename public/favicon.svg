@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <rect width="64" height="64" fill="#000000" />
+  <g transform="skewX(-12) translate(7, 0)">
+    <text
+      x="29"
+      y="43"
+      text-anchor="middle"
+      font-family="'Plus Jakarta Sans', 'Inter', Arial, sans-serif"
+      font-size="25"
+      font-weight="900"
+      font-style="italic"
+      letter-spacing="-1.5"
+      fill="#E50010"
+    >G&amp;M</text>
+  </g>
+</svg>

@@ -27,7 +27,7 @@ const Home = () => {
   const [loadingShowcase, setLoadingShowcase] = useState(false);
   const [poppedId, setPoppedId] = useState(null);
 
-  const isCategoryView = Boolean(categoryParam);
+  const isCategoryView = Boolean(categoryParam) || window.location.pathname === "/collection";
 
   useEffect(() => {
     setSelectedCategory(categoryParam ?? "all");
@@ -71,10 +71,10 @@ const Home = () => {
     if (!Array.isArray(allProducts) || allProducts.length === 0) {
       return { newArrivals: [], trendingNow: [] };
     }
-    const arrivals = allProducts.slice(0, 4);
+    const arrivals = allProducts.slice(0, 6);
     const arrivalIds = new Set(arrivals.map((p) => p.id));
     const remaining = allProducts.filter((p) => !arrivalIds.has(p.id));
-    const trending = (remaining.length >= 4 ? remaining : allProducts).slice(0, 4);
+    const trending = (remaining.length >= 6 ? remaining : allProducts).slice(0, 6);
     return { newArrivals: arrivals, trendingNow: trending };
   }, [allProducts]);
 
@@ -104,8 +104,8 @@ const Home = () => {
     toggleFavorite(product);
   };
 
-  const renderShowcaseRow = (items) => (
-    <div className="product-grid hm-showcase-grid">
+  const renderPictureGrid = (items) => (
+    <div className="hm-picture-grid">
       {items.map((product, index) => {
         const primaryImg = product.images?.[0] || getProductPlaceholder();
         const secondaryImg = product.images?.[1] || null;
@@ -114,17 +114,17 @@ const Home = () => {
 
         return (
           <article
-            className="product-card"
-            key={product.id ?? `showcase-${index}`}
+            className="hm-pic-item"
+            key={product.id ?? `pic-${index}`}
             onClick={() => {
               saveScrollPosition();
               navigate(`/product/${product.id}`);
             }}
           >
-            <div className={`product-image ${secondaryImg ? "has-secondary" : ""}`}>
+            <div className={`hm-pic-frame ${secondaryImg ? "has-secondary" : ""}`}>
               <button
                 type="button"
-                className={`card-favorite-btn ${favorited ? "active" : ""} ${isPopping ? "pop" : ""}`}
+                className={`hm-pic-heart ${favorited ? "active" : ""} ${isPopping ? "pop" : ""}`}
                 onClick={(e) => handleHeartClick(e, product)}
                 aria-label={favorited ? "Remove from favorites" : "Save to favorites"}
               >
@@ -155,18 +155,11 @@ const Home = () => {
               )}
             </div>
 
-            <div className="product-info">
-              <h3 className="product-title">{product.name}</h3>
-              <div className="product-price">
-                <span className="current-price">
-                  Rs. {Number(product.price || 0).toLocaleString("en-IN")}.00
-                </span>
-                {product.originalPrice && (
-                  <span className="original-price">
-                    Rs. {Number(product.originalPrice).toLocaleString("en-IN")}.00
-                  </span>
-                )}
-              </div>
+            <div className="hm-pic-caption" title={product.name}>
+              <span className="hm-pic-name">{product.name}</span>
+              <span className="hm-pic-price">
+                ₹{Number(product.price || 0).toLocaleString("en-IN")}
+              </span>
             </div>
           </article>
         );
@@ -180,14 +173,14 @@ const Home = () => {
         <>
           <HeroSlider onCategoryChange={(c) => handleCategoryChange(c, "hero")} />
 
-          {/* NEW ARRIVALS (CURATED 4 ITEMS) */}
+          {/* NEW ARRIVALS — H&M 6-COL PURE PICTURE GRID */}
           <section className="hm-home-section">
             <div className="hm-home-section-head">
               <div>
                 <span className="hm-section-kicker">JUST LANDED</span>
                 <h2>NEW ARRIVALS</h2>
               </div>
-              <Link to="/category/tshirts" className="hm-section-link">
+              <Link to="/collection" className="hm-section-link">
                 VIEW ALL →
               </Link>
             </div>
@@ -196,7 +189,7 @@ const Home = () => {
                 <span className="loading-logo">GROOMUP</span>
               </div>
             ) : (
-              renderShowcaseRow(newArrivals)
+              renderPictureGrid(newArrivals)
             )}
           </section>
 
@@ -219,7 +212,7 @@ const Home = () => {
             </div>
           </section>
 
-          {/* TRENDING NOW (CURATED 4 ITEMS) */}
+          {/* TRENDING NOW — H&M 6-COL PURE PICTURE GRID */}
           <section className="hm-home-section">
             <div className="hm-home-section-head">
               <div>
@@ -230,7 +223,7 @@ const Home = () => {
                 EXPLORE MORE →
               </Link>
             </div>
-            {!loadingShowcase && renderShowcaseRow(trendingNow)}
+            {!loadingShowcase && renderPictureGrid(trendingNow)}
           </section>
         </>
       ) : (

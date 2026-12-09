@@ -15,23 +15,7 @@
   box-sizing: border-box;
 }
 
-/* ================= VARIABLES ================= */
-:root {
-  --primary-color: #c12657;
-  --secondary-color: #c92855;
-  --text-dark: #333;
-  --text-light: #666;
-  --border-color: #ddd;
-  --background-light: #f8f9fa;
-}
-
-/* ================= BODY ================= */
-body {
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  background-color: white;
-  color: var(--text-dark);
-  line-height: 1.6;
-}
+/* ================= VARIABLES (INHERITED FROM GLOBAL H&M THEME) ================= */
 
 /* ================= HEADER ================= */
 .main-header {
@@ -1024,4 +1008,63 @@ body {
   .logout-actions {
     flex-direction: column;
   }
+}
+
+/* ===== H&M THEME OVERRIDES FOR PROFILE PAGE ===== */
+.profile-hero {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-radius: 0 !important;
+}
+
+.profile-hero h1,
+.profile-hero p {
+  color: #ffffff !important;
+}
+
+.profile-sidebar,
+.profile-content,
+.profile-card,
+.address-card,
+.order-card,
+.profile-modal {
+  border-radius: 0 !important;
+  border: 1px solid #e5e5e5 !important;
+  box-shadow: none !important;
+}
+
+.profile-nav a.active,
+.profile-sidebar ul li a.active {
+  background: #000000 !important;
+  color: #ffffff !important;
+  border-left: 3px solid #e50010 !important;
+}
+
+.profile-nav a:hover,
+.profile-sidebar ul li a:hover {
+  background: #f4f4f4 !important;
+  color: #000000 !important;
+}
+
+.edit-btn,
+.save-btn,
+.add-address-btn,
+.logout-btn,
+.login-btn {
+  border-radius: 0 !important;
+  background: #000000 !important;
+  color: #ffffff !important;
+  border: 1px solid #000000 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  font-weight: 700 !important;
+}
+
+.edit-btn:hover,
+.save-btn:hover,
+.add-address-btn:hover,
+.logout-btn:hover,
+.login-btn:hover {
+  background: #e50010 !important;
+  border-color: #e50010 !important;
 }

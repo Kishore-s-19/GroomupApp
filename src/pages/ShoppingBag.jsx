@@ -204,6 +204,22 @@ const ShoppingBag = () => {
         <div id="bag-content">
           {cart.length === 0 ? renderEmptyBag() : renderBagContent()}
         </div>
+
+        {cart.length > 0 && (
+          <div className="hm-mobile-checkout-bar">
+            <div className="hm-mcb-total">
+              <span>TOTAL</span>
+              <strong>Rs. {total.toLocaleString("en-IN")}.00</strong>
+            </div>
+            <button
+              type="button"
+              className="hm-mcb-btn"
+              onClick={proceedToCheckout}
+            >
+              CONTINUE TO CHECKOUT
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Services Section - Inline since not a separate component */}

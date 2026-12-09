@@ -11,13 +11,13 @@
 }
 
 .store-locator-page {
-    --primary-color: #c12657;
-    --secondary-color: #c92855;
-    --accent-color: #FEE3C5;
+    --primary-color: #000000;
+    --secondary-color: #e50010;
+    --accent-color: #f4f4f4;
    
-    --text-light: #666;
-    --border-color: #ddd;
-    --background-light: #f8f9fa;
+    --text-light: #707070;
+    --border-color: #e5e5e5;
+    --background-light: #f4f4f4;
 }
 
 

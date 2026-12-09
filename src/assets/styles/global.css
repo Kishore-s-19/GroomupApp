@@ -210,3 +210,17 @@ body:not(.admin-body) textarea {
     opacity: 0.45;
   }
 }
+
+/* ===== H&M ZERO-RADIUS & MONOCHROME SURFACES FOR ALL REMAINING PAGES ===== */
+body:not(.admin-body) .checkout-section,
+body:not(.admin-body) .order-summary,
+body:not(.admin-body) .order-card,
+body:not(.admin-body) .track-card,
+body:not(.admin-body) .contact-card,
+body:not(.admin-body) .store-card,
+body:not(.admin-body) .success-card,
+body:not(.admin-body) .failure-card {
+  border-radius: 0 !important;
+  border: 1px solid #e5e5e5;
+  box-shadow: none !important;
+}

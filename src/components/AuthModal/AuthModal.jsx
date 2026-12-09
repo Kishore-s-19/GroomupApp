@@ -102,7 +102,23 @@ const AuthModal = () => {
         `6-digit code sent to ${res?.maskedTarget || getOtpTarget()}.`
       );
     } catch (err) {
-      setLocalError(err?.message || "Failed to send OTP. Please try again.");
+      const msg = String(err?.message || '');
+      const status = err?.status;
+      // If the live backend has not been redeployed with /api/auth/otp/send yet,
+      // fall back to direct registration so live users are never blocked.
+      if (status === 404 || (status === 500 && /unexpected error/i.test(msg))) {
+        const regRes = await register({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          password,
+        });
+        if (regRes?.success) {
+          closeAuthModal();
+        }
+        return;
+      }
+      setLocalError(msg || "Failed to send OTP. Please try again.");
     } finally {
       setOtpSending(false);
     }

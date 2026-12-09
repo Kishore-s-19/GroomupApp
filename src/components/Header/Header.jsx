@@ -183,6 +183,53 @@ const Header = ({ variant = "default" }) => {
   const [activeMenu, setActiveMenu] = useState(null);
   const [lastMenu, setLastMenu] = useState("collections");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [catalogProducts, setCatalogProducts] = useState([]);
+
+  // Load catalog once so Mega Menu editorial thumbnails always show real loaded product photos
+  useEffect(() => {
+    let active = true;
+    productService
+      .getAllProducts()
+      .then((data) => {
+        if (active && Array.isArray(data)) setCatalogProducts(data);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const getEditorialCards = useCallback(
+    (menuKey) => {
+      const defaults = MEGA_MENUS[menuKey]?.editorial || [];
+      if (!catalogProducts.length) return defaults;
+
+      const normalize = (s) => String(s ?? "").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const matching =
+        menuKey === "collections"
+          ? catalogProducts
+          : catalogProducts.filter((p) => {
+              const cat = normalize(p?.category);
+              if (menuKey === "tshirts") return cat.includes("tshirt") || cat.includes("tee");
+              if (menuKey === "shirts") return cat.includes("shirt") && !cat.includes("tshirt");
+              if (menuKey === "bottoms") return cat.includes("bottom") || cat.includes("pant") || cat.includes("jean") || cat.includes("trouser");
+              if (menuKey === "serum") return cat.includes("serum");
+              if (menuKey === "accessories") return cat.includes("accessor");
+              return true;
+            });
+
+      const pool = matching.length > 0 ? matching : catalogProducts;
+      return defaults.map((card, idx) => {
+        const prod = pool[idx % pool.length];
+        const img = getProductImage(prod) || getSearchPlaceholder();
+        return {
+          ...card,
+          img,
+        };
+      });
+    },
+    [catalogProducts]
+  );
 
   const inputRef = useRef(null);
   const searchRequestIdRef = useRef(0);
@@ -456,76 +503,91 @@ const Header = ({ variant = "default" }) => {
           </div>
         </div>
 
-        {/* H&M SLIDE-IN & SLIDE-OUT DARK MEGA MENU */}
+        {/* H&M LEFT-SIDE SLIDE-IN & SLIDE-OUT DARK MEGA MENU */}
         {!isTrackOrderPage && (
-          <div
-            className={`hm-mega-menu ${activeMenu ? "is-open" : ""}`}
-            aria-hidden={!activeMenu}
-            onMouseEnter={() => handleMenuEnter(activeMenu || lastMenu)}
-            onMouseLeave={handleMenuLeave}
-          >
-            <div className="hm-mega-menu-inner">
-              <div className="hm-mega-links-col">
-                <ul className="hm-mega-list">
-                  {MEGA_MENUS[lastMenu].primary.map((item) => (
-                    <li key={item.label}>
-                      <Link to={item.to} onClick={() => setActiveMenu(null)}>
-                        {item.label}
+          <>
+            <div
+              className={`hm-mega-backdrop ${activeMenu ? "is-open" : ""}`}
+              onMouseEnter={handleMenuLeave}
+              onClick={() => setActiveMenu(null)}
+            />
+            <div
+              className={`hm-mega-menu ${activeMenu ? "is-open" : ""}`}
+              aria-hidden={!activeMenu}
+              onMouseEnter={() => handleMenuEnter(activeMenu || lastMenu)}
+              onMouseLeave={handleMenuLeave}
+            >
+              <div className="hm-mega-menu-inner">
+                <div className="hm-mega-links-col">
+                  <ul className="hm-mega-list">
+                    {MEGA_MENUS[lastMenu].primary.map((item) => (
+                      <li key={item.label}>
+                        <Link to={item.to} onClick={() => setActiveMenu(null)}>
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <ul className="hm-mega-list hm-mega-list-spaced">
+                    {MEGA_MENUS[lastMenu].secondary.map((item) => (
+                      <li key={item.label}>
+                        <Link
+                          to={item.to}
+                          className={item.isSale ? "hm-sale-link" : ""}
+                          onClick={() => setActiveMenu(null)}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <ul className="hm-mega-list hm-mega-list-utility">
+                    <li>
+                      <Link to="/contact" onClick={() => setActiveMenu(null)}>
+                        CUSTOMER SERVICE
                       </Link>
                     </li>
-                  ))}
-                </ul>
-
-                <ul className="hm-mega-list hm-mega-list-spaced">
-                  {MEGA_MENUS[lastMenu].secondary.map((item) => (
-                    <li key={item.label}>
-                      <Link
-                        to={item.to}
-                        className={item.isSale ? "hm-sale-link" : ""}
-                        onClick={() => setActiveMenu(null)}
-                      >
-                        {item.label}
+                    <li>
+                      <Link to="/store-locator" onClick={() => setActiveMenu(null)}>
+                        FIND A STORE
                       </Link>
                     </li>
+                    <li>
+                      <Link to="/track-order" onClick={() => setActiveMenu(null)}>
+                        TRACK ORDER
+                      </Link>
+                    </li>
+                  </ul>
+                </div>
+
+                <div className="hm-mega-editorial-grid">
+                  {getEditorialCards(lastMenu).map((card) => (
+                    <Link
+                      key={card.title}
+                      to={card.to}
+                      className="hm-mega-editorial-card"
+                      onClick={() => setActiveMenu(null)}
+                    >
+                      <div className="hm-mega-editorial-img">
+                        <img
+                          src={card.img}
+                          alt={card.title}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.onerror = null;
+                            e.currentTarget.src = getSearchPlaceholder();
+                          }}
+                        />
+                      </div>
+                      <span>{card.title}</span>
+                    </Link>
                   ))}
-                </ul>
-
-                <ul className="hm-mega-list hm-mega-list-utility">
-                  <li>
-                    <Link to="/contact" onClick={() => setActiveMenu(null)}>
-                      CUSTOMER SERVICE
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/store-locator" onClick={() => setActiveMenu(null)}>
-                      FIND A STORE
-                    </Link>
-                  </li>
-                  <li>
-                    <Link to="/track-order" onClick={() => setActiveMenu(null)}>
-                      TRACK ORDER
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              <div className="hm-mega-editorial-grid">
-                {MEGA_MENUS[lastMenu].editorial.map((card) => (
-                  <Link
-                    key={card.title}
-                    to={card.to}
-                    className="hm-mega-editorial-card"
-                    onClick={() => setActiveMenu(null)}
-                  >
-                    <div className="hm-mega-editorial-img">
-                      <img src={card.img} alt={card.title} loading="lazy" />
-                    </div>
-                    <span>{card.title}</span>
-                  </Link>
-                ))}
+                </div>
               </div>
             </div>
-          </div>
+          </>
         )}
       </header>
 

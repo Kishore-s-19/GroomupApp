@@ -316,19 +316,24 @@
 
 .continue-shopping-btn {
     display: inline-block;
-    padding: 12px 30px;
-    background-color: var(--primary-color);
-    color: white;
+    padding: 13px 32px;
+    background-color: #000000;
+    color: #ffffff;
     text-decoration: none;
-    border-radius: 8px;
-    font-weight: 600;
-    transition: background-color 0.3s;
-    border: none;
+    border-radius: 0;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    border: 1px solid #000000;
     cursor: pointer;
 }
 
 .continue-shopping-btn:hover {
-    background-color: var(--secondary-color);
+    background-color: #e50010;
+    border-color: #e50010;
+    color: #ffffff;
 }
 
 /* Loading Overlay */

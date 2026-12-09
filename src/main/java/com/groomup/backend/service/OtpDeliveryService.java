@@ -1,9 +1,13 @@
 package com.groomup.backend.service;
 
 import com.groomup.backend.model.OtpChannel;
+import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -26,6 +30,15 @@ public class OtpDeliveryService {
     private final HttpClient httpClient = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(5))
             .build();
+
+    private final JavaMailSender mailSender;
+
+    public OtpDeliveryService(ObjectProvider<JavaMailSender> mailSenderProvider) {
+        this.mailSender = mailSenderProvider.getIfAvailable();
+    }
+
+    @Value("${spring.mail.password:}")
+    private String smtpPassword;
 
     @Value("${otp.email.api-url:}")
     private String emailApiUrl;
@@ -57,6 +70,27 @@ public class OtpDeliveryService {
     }
 
     private void sendEmailOtp(String email, String otp, int expiresMinutes) {
+        if (mailSender != null && !isBlank(smtpPassword)) {
+            try {
+                MimeMessage message = mailSender.createMimeMessage();
+                MimeMessageHelper helper = new MimeMessageHelper(message, "UTF-8");
+                helper.setFrom(emailFrom);
+                helper.setTo(email);
+                helper.setSubject("Your Groomup Verification Code");
+                helper.setText(
+                        "<p>Your Groomup verification code is <strong>" + otp + "</strong>.</p>"
+                                + "<p>It expires in " + expiresMinutes + " minutes. Do not share this code with anyone.</p>",
+                        true
+                );
+                mailSender.send(message);
+                log.info("SMTP Email OTP dispatched target={}", maskEmail(email));
+                return;
+            } catch (Exception ex) {
+                log.error("SMTP Email OTP dispatch error target={}: {}", maskEmail(email), ex.getMessage());
+                throw new ResponseStatusException(SERVICE_UNAVAILABLE, "Failed to send verification email");
+            }
+        }
+
         if (isBlank(emailApiUrl) || isBlank(emailApiKey)) {
             if ("production".equalsIgnoreCase(appEnvironment)) {
                 log.error("Email OTP provider is not configured in production environment");

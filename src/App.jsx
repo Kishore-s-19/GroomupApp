@@ -57,7 +57,8 @@ const App = () => {
                 {/* MAIN ROUTES (WITH HEADER / FOOTER) */}
               <Route element={<MainLayout />}>
                 <Route path="/" element={<Home />} />
-                  <Route path="/category/:category" element={<Home />} />
+                <Route path="/collection" element={<Home />} />
+                <Route path="/category/:category" element={<Home />} />
                 <Route path="/cart" element={<ShoppingBag />} />
                 <Route path="/favorites" element={<Favorites />} />
                 <Route path="/track-order" element={<TrackOrder />} />

@@ -188,3 +188,131 @@
     border-right: 1px solid var(--hm-ink);
   }
 }
+
+/* ===== H&M CURATED HOMEPAGE SECTIONS ===== */
+.hm-home-section {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 48px 32px;
+}
+
+.hm-home-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hm-border);
+}
+
+.hm-section-kicker {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--hm-red);
+  margin-bottom: 4px;
+}
+
+.hm-home-section-head h2 {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--hm-ink);
+}
+
+.hm-section-link {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--hm-ink);
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.hm-showcase-loading {
+  padding: 64px 0;
+  display: flex;
+  justify-content: center;
+}
+
+/* Editorial Campaign Banner */
+.hm-campaign-banner {
+  background: #000000;
+  color: #ffffff;
+  padding: 64px 32px;
+  text-align: center;
+}
+
+.hm-campaign-content {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.hm-campaign-kicker {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--hm-red);
+  margin-bottom: 10px;
+}
+
+.hm-campaign-content h2 {
+  font-size: clamp(1.75rem, 3.5vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  margin-bottom: 12px;
+}
+
+.hm-campaign-content p {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 24px;
+}
+
+.hm-campaign-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hm-campaign-btn {
+  padding: 13px 28px;
+  background: #ffffff;
+  color: #000000;
+  border: 1px solid #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.hm-campaign-btn:hover {
+  background: var(--hm-red);
+  border-color: var(--hm-red);
+  color: #ffffff;
+}
+
+.hm-campaign-btn.outline {
+  background: transparent;
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.hm-campaign-btn.outline:hover {
+  background: #ffffff;
+  color: #000000;
+}
+
+@media (max-width: 768px) {
+  .hm-home-section {
+    padding: 32px 16px;
+  }
+
+  .hm-campaign-banner {
+    padding: 44px 16px;
+  }
+}

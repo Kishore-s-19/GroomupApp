@@ -137,7 +137,8 @@ export const AuthProvider = ({ children }) => {
       setUser(userData);
       return { success: true, data: response };
     } catch (err) {
-      const errorMessage = err.response?.data?.message || err.message || 'Login failed';
+      const rawMsg = err.response?.data?.message || err.message || 'Invalid email or password';
+      const errorMessage = String(rawMsg).replace(/^\d{3}:\s*/, '');
       setError(errorMessage);
       return { success: false, error: err };
     } finally {

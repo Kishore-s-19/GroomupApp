@@ -42,11 +42,19 @@ const isValidJwt = (token) => {
 const toApiError = (axiosError) => {
   const status = axiosError?.response?.status;
   const data = axiosError?.response?.data;
-  const fallbackMessage = axiosError?.message || 'Request failed';
-  const baseMessage = toErrorMessage(data, fallbackMessage);
-  const message = status ? `${status}: ${baseMessage}` : baseMessage;
+  const fallbackMessage =
+    status === 401
+      ? 'Invalid email or password. Please try again.'
+      : status === 403
+      ? 'You do not have permission to perform this action.'
+      : 'Something went wrong. Please try again.';
 
-  const err = new Error(message);
+  let baseMessage = toErrorMessage(data, fallbackMessage);
+  if (/^Request failed with status code \d+$/i.test(baseMessage)) {
+    baseMessage = fallbackMessage;
+  }
+
+  const err = new Error(baseMessage);
   err.status = status;
   err.data = data;
   err.url = axiosError?.config?.url;

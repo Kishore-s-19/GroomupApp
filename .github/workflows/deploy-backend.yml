@@ -1,0 +1,69 @@
+name: Deploy Backend to Oracle Cloud
+
+on:
+  push:
+    branches:
+      - backend
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check deployment secrets
+        id: check
+        env:
+          OCI_HOST: ${{ secrets.OCI_HOST }}
+          OCI_USER: ${{ secrets.OCI_USER }}
+          OCI_SSH_KEY: ${{ secrets.OCI_SSH_KEY }}
+        run: |
+          if [ -z "$OCI_HOST" ] || [ -z "$OCI_USER" ] || [ -z "$OCI_SSH_KEY" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping deploy: add OCI_HOST, OCI_USER, and OCI_SSH_KEY in GitHub Repository Secrets."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: SSH into Oracle Cloud VM and redeploy Docker container
+        if: steps.check.outputs.configured == 'true'
+        uses: appleboy/ssh-action@v1.0.3
+        env:
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          OTP_EMAIL_FROM: ${{ secrets.OTP_EMAIL_FROM }}
+          OCI_APP_DIR: ${{ secrets.OCI_APP_DIR }}
+        with:
+          host: ${{ secrets.OCI_HOST }}
+          username: ${{ secrets.OCI_USER }}
+          key: ${{ secrets.OCI_SSH_KEY }}
+          envs: SMTP_PASSWORD,OTP_EMAIL_FROM,OCI_APP_DIR
+          script: |
+            set -e
+            APP_DIR="${OCI_APP_DIR:-$HOME/GroomupApp}"
+            cd "$APP_DIR"
+
+            git fetch origin
+            git checkout backend
+            git pull origin backend
+
+            touch .env
+            if [ -n "$SMTP_PASSWORD" ]; then
+              grep -v '^SMTP_PASSWORD=' .env > .env.tmp || true
+              echo "SMTP_PASSWORD=$SMTP_PASSWORD" >> .env.tmp
+              mv .env.tmp .env
+            fi
+
+            if [ -n "$OTP_EMAIL_FROM" ]; then
+              grep -v '^OTP_EMAIL_FROM=' .env > .env.tmp || true
+              echo "OTP_EMAIL_FROM=$OTP_EMAIL_FROM" >> .env.tmp
+              mv .env.tmp .env
+            fi
+
+            docker build -t groomup-backend .
+            docker stop groomup-backend || true
+            docker rm groomup-backend || true
+            docker run -d \
+              --name groomup-backend \
+              --restart unless-stopped \
+              -p 8080:8080 \
+              --env-file .env \
+              groomup-backend

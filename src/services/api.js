@@ -141,6 +141,12 @@ export const authService = {
   register: async (userData) => {
     return api.post('/auth/register', userData);
   },
+  sendRegistrationOtp: async (target, channel) => {
+    return api.post('/auth/otp/send', { target, channel });
+  },
+  verifyRegistrationOtp: async (target, channel, otp) => {
+    return api.post('/auth/otp/verify', { target, channel, otp });
+  },
   logout: async () => {
     return api.post('/auth/logout');
   },

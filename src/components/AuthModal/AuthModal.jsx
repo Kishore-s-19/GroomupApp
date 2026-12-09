@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { FiX, FiEye, FiEyeOff } from "react-icons/fi";
 import { useAuth } from "../../contexts/AuthContext";
+import { authService } from "../../services/api";
 import "./AuthModal.css";
 
 const AuthModal = () => {
@@ -25,10 +26,19 @@ const AuthModal = () => {
   const [marketingOptIn, setMarketingOptIn] = useState(true);
   const [localError, setLocalError] = useState("");
 
+  // OTP State
+  const [otpChannel, setOtpChannel] = useState("EMAIL");
+  const [otpSent, setOtpSent] = useState(false);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpStatus, setOtpStatus] = useState("");
+  const [otpSending, setOtpSending] = useState(false);
+  const [resendCooldown, setResendCooldown] = useState(0);
+
   useEffect(() => {
     if (authModalOpen) {
       document.body.style.overflow = "hidden";
       setLocalError("");
+      setOtpStatus("");
       clearError();
     } else {
       document.body.style.overflow = "";
@@ -37,6 +47,14 @@ const AuthModal = () => {
       document.body.style.overflow = "";
     };
   }, [authModalOpen]);
+
+  useEffect(() => {
+    if (resendCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setResendCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [resendCooldown]);
 
   useEffect(() => {
     const onKeyDown = (e) => {
@@ -52,6 +70,44 @@ const AuthModal = () => {
 
   const isRegister = authModalMode === "register";
 
+  const getOtpTarget = () =>
+    otpChannel === "EMAIL" ? email.trim().toLowerCase() : phone.trim();
+
+  const validateRegisterInputs = () => {
+    if (!name.trim()) return "Please enter your full name.";
+    if (!phone.trim() || phone.trim().length < 10) return "Please enter a valid 10-digit phone number.";
+    if (!email.trim()) return "Please enter your email address.";
+    if (password.length < 8) return "Password must be at least 8 characters.";
+    if (password !== confirmPassword) return "Passwords do not match.";
+    return null;
+  };
+
+  const handleSendOtp = async () => {
+    setLocalError("");
+    setOtpStatus("");
+    clearError();
+
+    const validationErr = validateRegisterInputs();
+    if (validationErr) {
+      setLocalError(validationErr);
+      return;
+    }
+
+    try {
+      setOtpSending(true);
+      const res = await authService.sendRegistrationOtp(getOtpTarget(), otpChannel);
+      setOtpSent(true);
+      setResendCooldown(res?.resendAfterSeconds || 60);
+      setOtpStatus(
+        `6-digit code sent to ${res?.maskedTarget || getOtpTarget()}.`
+      );
+    } catch (err) {
+      setLocalError(err?.message || "Failed to send OTP. Please try again.");
+    } finally {
+      setOtpSending(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLocalError("");
@@ -63,31 +119,48 @@ const AuthModal = () => {
     }
 
     if (isRegister) {
-      if (!name.trim()) {
-        setLocalError("Please enter your full name.");
-        return;
-      }
-      if (!phone.trim() || phone.trim().length < 10) {
-        setLocalError("Please enter a valid 10-digit phone number.");
-        return;
-      }
-      if (password.length < 6) {
-        setLocalError("Password must be at least 6 characters.");
-        return;
-      }
-      if (password !== confirmPassword) {
-        setLocalError("Passwords do not match.");
+      const validationErr = validateRegisterInputs();
+      if (validationErr) {
+        setLocalError(validationErr);
         return;
       }
 
-      const res = await register({
-        name: name.trim(),
-        email: email.trim(),
-        phone: phone.trim(),
-        password,
-      });
-      if (res?.success) {
-        closeAuthModal();
+      if (!otpSent) {
+        await handleSendOtp();
+        return;
+      }
+
+      if (!/^[0-9]{6}$/.test(otpCode.trim())) {
+        setLocalError("Please enter the 6-digit verification code.");
+        return;
+      }
+
+      try {
+        setOtpSending(true);
+        const verifyRes = await authService.verifyRegistrationOtp(
+          getOtpTarget(),
+          otpChannel,
+          otpCode.trim()
+        );
+        if (!verifyRes?.verified || !verifyRes?.verificationToken) {
+          setLocalError("OTP verification failed. Please try again.");
+          return;
+        }
+
+        const res = await register({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          password,
+          verificationToken: verifyRes.verificationToken,
+        });
+        if (res?.success) {
+          closeAuthModal();
+        }
+      } catch (err) {
+        setLocalError(err?.message || "Invalid or expired OTP.");
+      } finally {
+        setOtpSending(false);
       }
     } else {
       const res = await login({ email: email.trim(), password });
@@ -132,6 +205,8 @@ const AuthModal = () => {
             className={!isRegister ? "active" : ""}
             onClick={() => {
               setLocalError("");
+              setOtpSent(false);
+              setOtpCode("");
               clearError();
               openAuthModal("signin");
             }}
@@ -157,6 +232,12 @@ const AuthModal = () => {
           </div>
         )}
 
+        {otpStatus && !displayError && (
+          <div className="hm-auth-success" role="status">
+            {otpStatus}
+          </div>
+        )}
+
         <form className="hm-auth-form" onSubmit={handleSubmit}>
           {isRegister && (
             <>
@@ -178,7 +259,10 @@ const AuthModal = () => {
                   id="hm-auth-phone"
                   type="tel"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
+                  onChange={(e) => {
+                    setPhone(e.target.value);
+                    if (otpChannel === "PHONE") setOtpSent(false);
+                  }}
                   placeholder="10-digit mobile number"
                   required
                 />
@@ -192,7 +276,10 @@ const AuthModal = () => {
               id="hm-auth-email"
               type="email"
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                if (otpChannel === "EMAIL") setOtpSent(false);
+              }}
               placeholder="name@example.com"
               required
               autoFocus
@@ -207,7 +294,7 @@ const AuthModal = () => {
                 type={showPassword ? "text" : "password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter password"
+                placeholder={isRegister ? "Minimum 8 characters" : "Enter password"}
                 required
               />
               <button
@@ -222,41 +309,100 @@ const AuthModal = () => {
           </div>
 
           {isRegister && (
-            <div className="hm-auth-field">
-              <label htmlFor="hm-auth-confirm">CONFIRM PASSWORD *</label>
-              <input
-                id="hm-auth-confirm"
-                type={showPassword ? "text" : "password"}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter password"
-                required
-              />
-            </div>
-          )}
+            <>
+              <div className="hm-auth-field">
+                <label htmlFor="hm-auth-confirm">CONFIRM PASSWORD *</label>
+                <input
+                  id="hm-auth-confirm"
+                  type={showPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Re-enter password"
+                  required
+                />
+              </div>
 
-          {isRegister && (
-            <label className="hm-auth-checkbox">
-              <input
-                type="checkbox"
-                checked={marketingOptIn}
-                onChange={(e) => setMarketingOptIn(e.target.checked)}
-              />
-              <span>
-                Yes, email me offers, style updates, and Groomup Membership perks.
-              </span>
-            </label>
+              {/* OTP Channel Selector */}
+              <div className="hm-auth-field">
+                <label>VERIFY ACCOUNT VIA *</label>
+                <div className="hm-otp-channels">
+                  <button
+                    type="button"
+                    className={otpChannel === "EMAIL" ? "active" : ""}
+                    onClick={() => {
+                      setOtpChannel("EMAIL");
+                      setOtpSent(false);
+                      setOtpCode("");
+                    }}
+                  >
+                    Email OTP
+                  </button>
+                  <button
+                    type="button"
+                    className={otpChannel === "PHONE" ? "active" : ""}
+                    onClick={() => {
+                      setOtpChannel("PHONE");
+                      setOtpSent(false);
+                      setOtpCode("");
+                    }}
+                  >
+                    Phone OTP
+                  </button>
+                </div>
+              </div>
+
+              {otpSent && (
+                <div className="hm-auth-field">
+                  <div className="hm-otp-label-row">
+                    <label htmlFor="hm-auth-otp">ENTER 6-DIGIT OTP *</label>
+                    <button
+                      type="button"
+                      className="hm-otp-resend"
+                      disabled={resendCooldown > 0 || otpSending}
+                      onClick={handleSendOtp}
+                    >
+                      {resendCooldown > 0
+                        ? `Resend in ${resendCooldown}s`
+                        : "Resend OTP"}
+                    </button>
+                  </div>
+                  <input
+                    id="hm-auth-otp"
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={6}
+                    value={otpCode}
+                    onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                    placeholder="••••••"
+                    required
+                  />
+                </div>
+              )}
+
+              <label className="hm-auth-checkbox">
+                <input
+                  type="checkbox"
+                  checked={marketingOptIn}
+                  onChange={(e) => setMarketingOptIn(e.target.checked)}
+                />
+                <span>
+                  Yes, email me offers, style updates, and Groomup Membership perks.
+                </span>
+              </label>
+            </>
           )}
 
           <button
             type="submit"
             className="hm-auth-submit"
-            disabled={loading}
+            disabled={loading || otpSending}
           >
-            {loading
+            {loading || otpSending
               ? "PLEASE WAIT..."
               : isRegister
-              ? "BECOME A MEMBER"
+              ? otpSent
+                ? "VERIFY OTP & BECOME A MEMBER"
+                : "SEND VERIFICATION OTP"
               : "SIGN IN"}
           </button>
         </form>
@@ -269,6 +415,7 @@ const AuthModal = () => {
                 type="button"
                 onClick={() => {
                   setLocalError("");
+                  setOtpSent(false);
                   clearError();
                   openAuthModal("signin");
                 }}

@@ -154,7 +154,8 @@ export const AuthProvider = ({ children }) => {
           email: userData?.email?.trim().toLowerCase(),
           password: userData?.password,
           name: userData?.name?.trim(),
-          phone: userData?.phone?.trim()
+          phone: userData?.phone?.trim(),
+          verificationToken: userData?.verificationToken
         };
 
       

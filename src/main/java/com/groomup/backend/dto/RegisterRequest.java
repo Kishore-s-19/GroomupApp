@@ -26,6 +26,9 @@ public class RegisterRequest {
     // If not sent, backend should default to USER
     private String role;
 
+    // Single-use token issued after OTP verification
+    private String verificationToken;
+
     public RegisterRequest() {}
 
     // ---------- GETTERS & SETTERS ----------
@@ -60,6 +63,14 @@ public class RegisterRequest {
     
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getVerificationToken() {
+        return verificationToken;
+    }
+
+    public void setVerificationToken(String verificationToken) {
+        this.verificationToken = verificationToken;
     }
 
     public String getRole() {

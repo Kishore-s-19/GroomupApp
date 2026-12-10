@@ -234,29 +234,6 @@ const Home = () => {
         />
       )}
 
-      {/* Minimalist H&M Service Highlights */}
-      <section className="services">
-        <div className="services-container">
-          <div className="service-item">
-            <i className="fas fa-shipping-fast" aria-hidden="true"></i>
-            <h3>FREE SHIPPING</h3>
-            <p>ON ORDERS ABOVE RS. 999</p>
-          </div>
-
-          <div className="service-item">
-            <i className="fas fa-clock" aria-hidden="true"></i>
-            <h3>2-HOUR DISPATCH</h3>
-            <p>EXPRESS FULFILLMENT</p>
-          </div>
-
-          <div className="service-item">
-            <i className="fas fa-users" aria-hidden="true"></i>
-            <h3>TRUSTED BY 2M+</h3>
-            <p>CUSTOMERS ACROSS INDIA</p>
-          </div>
-        </div>
-      </section>
-
       {/* H&M Membership & Newsletter Band */}
       <section className="newsletter" id="newsletter">
         <span className="hm-newsletter-kicker">GROOMUP MEMBERSHIP</span>

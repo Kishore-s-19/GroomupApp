@@ -353,17 +353,6 @@ const AuthModal = () => {
                   >
                     Email OTP
                   </button>
-                  <button
-                    type="button"
-                    className={otpChannel === "PHONE" ? "active" : ""}
-                    onClick={() => {
-                      setOtpChannel("PHONE");
-                      setOtpSent(false);
-                      setOtpCode("");
-                    }}
-                  >
-                    Phone OTP
-                  </button>
                 </div>
               </div>
 

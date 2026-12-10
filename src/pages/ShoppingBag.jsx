@@ -222,27 +222,6 @@ const ShoppingBag = () => {
         )}
       </section>
 
-      {/* Services Section - Inline since not a separate component */}
-      <section className="services">
-        <div className="services-container">
-          <div className="service-item">
-            <i className="fas fa-shipping-fast"></i>
-            <h3>FREE SHIPPING</h3>
-            <p>ON ALL ORDERS</p>
-          </div>
-          <div className="service-item">
-            <i className="fas fa-clock"></i>
-            <h3>ORDERS DISPATCHED</h3>
-            <p>WITHIN 2-HOURS</p>
-          </div>
-          <div className="service-item">
-            <i className="fas fa-users"></i>
-            <h3>TRUSTED BY 2M+</h3>
-            <p>HAPPY CUSTOMERS</p>
-          </div>
-        </div>
-        </section>
-
         </div>
 
         {showLoginModal && (

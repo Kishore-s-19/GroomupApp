@@ -163,7 +163,7 @@
   position: absolute;
   left: 0;
   top: 100%;
-  width: min(500px, 48vw);
+  width: min(620px, 55vw);
   height: calc(100vh - 56px);
   max-height: calc(100vh - 56px);
   overflow-y: auto;

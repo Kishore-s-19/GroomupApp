@@ -355,9 +355,10 @@ const Header = ({ variant = "default" }) => {
   };
 
   const handleMenuLeave = () => {
+    if (menuCloseTimerRef.current) clearTimeout(menuCloseTimerRef.current);
     menuCloseTimerRef.current = setTimeout(() => {
       setActiveMenu(null);
-    }, 100);
+    }, 180);
   };
 
   const isTrackOrderPage = location.pathname === "/track-order";

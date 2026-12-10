@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import RouteLoader from "./components/RouteLoader/RouteLoader";
 import AuthModal from "./components/AuthModal/AuthModal";
@@ -37,10 +38,28 @@ import "./assets/styles/global.css";
 import "./assets/styles/store-locator.css";
 
 const App = () => {
-  // Removed console.log for production
+  const [showSplash, setShowSplash] = useState(() => {
+    if (typeof window === "undefined") return false;
+    return (
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true
+    );
+  });
+
+  useEffect(() => {
+    if (!showSplash) return;
+    const timer = setTimeout(() => setShowSplash(false), 1450);
+    return () => clearTimeout(timer);
+  }, [showSplash]);
 
   return (
     <AuthProvider>
+      {showSplash && (
+        <div className="pwa-splash-overlay" aria-hidden="true">
+          <div className="pwa-splash-logo">GM</div>
+          <div className="pwa-splash-spinner" />
+        </div>
+      )}
       <CartProvider>
         <FavoritesProvider>
           <Router>

@@ -130,3 +130,25 @@
     color: var(--hm-muted);
   }
 }
+
+/* Standalone PWA (Home Screen Shortcut) floating pill above iOS home indicator */
+@media all and (display-mode: standalone) and (max-width: 900px) {
+  .bottom-nav {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    left: 16px;
+    right: 16px;
+    height: 54px;
+    border-radius: 999px;
+    background: #000000;
+    border-top: none;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+  }
+
+  .bn-item {
+    color: rgba(255, 255, 255, 0.65);
+  }
+
+  .bn-item.active {
+    color: #ffffff;
+  }
+}

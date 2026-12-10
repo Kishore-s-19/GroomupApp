@@ -17,25 +17,27 @@ const CATEGORY_LABELS = {
   accessories: "Accessories",
 };
 
-const PRICE_RANGES = [
-  { key: "all", label: "All Prices" },
-  { key: "under999", label: "Under Rs. 999" },
-  { key: "1000to1999", label: "Rs. 1,000 – Rs. 1,999" },
-  { key: "2000plus", label: "Rs. 2,000+" },
-];
-
 const SORT_OPTIONS = [
-  { key: "featured", label: "Sort: Featured" },
-  { key: "price_asc", label: "Price: Low to High" },
-  { key: "price_desc", label: "Price: High to Low" },
-  { key: "name_asc", label: "Name: A–Z" },
+  { key: "featured", label: "Recommended" },
+  { key: "newest", label: "Newest" },
+  { key: "price_asc", label: "Lowest price" },
+  { key: "price_desc", label: "Highest price" },
 ];
 
 const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
   const [category, setCategory] = useState(selectedCategory ?? "all");
-  const [priceRange, setPriceRange] = useState("all");
   const [sortBy, setSortBy] = useState("featured");
   const [inStockOnly, setInStockOnly] = useState(false);
+  const [selectedColors, setSelectedColors] = useState([]);
+  const [selectedSizes, setSelectedSizes] = useState([]);
+  const [maxPriceLimit, setMaxPriceLimit] = useState(5000);
+  const [priceMax, setPriceMax] = useState(5000);
+
+  // H&M View & Filter Drawer States
+  const [imageOnlyMode, setImageOnlyMode] = useState(false);
+  const [gridSize, setGridSize] = useState("large"); // "large" | "small"
+  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
+  const [expandedSection, setExpandedSection] = useState("price");
 
   const [allProducts, setAllProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -57,7 +59,12 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
       setLoading(true);
       try {
         const data = await productService.getAllProducts();
-        setAllProducts(Array.isArray(data) ? data : []);
+        const list = Array.isArray(data) ? data : [];
+        setAllProducts(list);
+        const highest = list.reduce((acc, p) => Math.max(acc, Number(p?.price || 0)), 0);
+        const roundedMax = highest > 0 ? Math.ceil(highest / 100) * 100 : 5000;
+        setMaxPriceLimit(roundedMax);
+        setPriceMax(roundedMax);
         setError(null);
       } catch (err) {
         console.error("Error fetching products:", err);
@@ -69,6 +76,38 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
 
     fetchProducts();
   }, []);
+
+  // Derive available colours and sizes from actual product data
+  const { availableColors, availableSizes } = useMemo(() => {
+    const colorMap = new Map();
+    const sizeSet = new Set();
+
+    allProducts.forEach((p) => {
+      if (Array.isArray(p?.colors)) {
+        p.colors.forEach((c) => {
+          const name = typeof c === "string" ? c : c?.name || c?.value;
+          const hex = typeof c === "object" ? c?.hex || c?.value : null;
+          if (name && name !== "default") {
+            const key = String(name).trim();
+            if (!colorMap.has(key.toLowerCase())) {
+              colorMap.set(key.toLowerCase(), { name: key, hex: hex || "#222222" });
+            }
+          }
+        });
+      }
+      if (Array.isArray(p?.sizes)) {
+        p.sizes.forEach((s) => {
+          const val = typeof s === "string" ? s : s?.name || s?.size;
+          if (val) sizeSet.add(String(val).trim().toUpperCase());
+        });
+      }
+    });
+
+    return {
+      availableColors: Array.from(colorMap.values()),
+      availableSizes: Array.from(sizeSet),
+    };
+  }, [allProducts]);
 
   const products = useMemo(() => {
     const normalize = (s) =>
@@ -100,15 +139,28 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
       filtered = filtered.filter((p) => detectCategory(p?.category) === category);
     }
 
-    if (priceRange === "under999") {
-      filtered = filtered.filter((p) => Number(p.price || 0) < 1000);
-    } else if (priceRange === "1000to1999") {
+    if (priceMax < maxPriceLimit) {
+      filtered = filtered.filter((p) => Number(p?.price || 0) <= priceMax);
+    }
+
+    if (selectedColors.length > 0) {
       filtered = filtered.filter((p) => {
-        const pr = Number(p.price || 0);
-        return pr >= 1000 && pr <= 1999;
+        if (!Array.isArray(p?.colors)) return false;
+        return p.colors.some((c) => {
+          const name = typeof c === "string" ? c : c?.name || c?.value;
+          return name && selectedColors.includes(String(name).trim().toLowerCase());
+        });
       });
-    } else if (priceRange === "2000plus") {
-      filtered = filtered.filter((p) => Number(p.price || 0) >= 2000);
+    }
+
+    if (selectedSizes.length > 0) {
+      filtered = filtered.filter((p) => {
+        if (!Array.isArray(p?.sizes)) return false;
+        return p.sizes.some((s) => {
+          const val = typeof s === "string" ? s : s?.name || s?.size;
+          return val && selectedSizes.includes(String(val).trim().toUpperCase());
+        });
+      });
     }
 
     if (inStockOnly) {
@@ -116,22 +168,33 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
     }
 
     const sorted = [...filtered];
-    if (sortBy === "price_asc") {
+    if (sortBy === "newest") {
+      sorted.sort((a, b) => Number(b.id || 0) - Number(a.id || 0));
+    } else if (sortBy === "price_asc") {
       sorted.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
     } else if (sortBy === "price_desc") {
       sorted.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
-    } else if (sortBy === "name_asc") {
-      sorted.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
     }
 
     return sorted;
-  }, [allProducts, category, priceRange, inStockOnly, sortBy]);
+  }, [allProducts, category, priceMax, maxPriceLimit, selectedColors, selectedSizes, inStockOnly, sortBy]);
 
   useEffect(() => {
     if (!loading && allProducts.length > 0 && hasScrollPosition()) {
       restoreScrollPosition();
     }
   }, [allProducts, loading]);
+
+  useEffect(() => {
+    if (filterDrawerOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [filterDrawerOpen]);
 
   const handleCategoryChange = (nextCategory) => {
     setCategory(nextCategory);
@@ -140,12 +203,33 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
     }
   };
 
-  const hasActiveFilters =
-    category !== "all" || priceRange !== "all" || inStockOnly || sortBy !== "featured";
+  const toggleColor = (colorName) => {
+    const key = colorName.toLowerCase();
+    setSelectedColors((prev) =>
+      prev.includes(key) ? prev.filter((c) => c !== key) : [...prev, key]
+    );
+  };
+
+  const toggleSize = (sizeVal) => {
+    const key = sizeVal.toUpperCase();
+    setSelectedSizes((prev) =>
+      prev.includes(key) ? prev.filter((s) => s !== key) : [...prev, key]
+    );
+  };
+
+  const activeFilterCount =
+    (category !== "all" ? 1 : 0) +
+    (priceMax < maxPriceLimit ? 1 : 0) +
+    selectedColors.length +
+    selectedSizes.length +
+    (inStockOnly ? 1 : 0) +
+    (sortBy !== "featured" ? 1 : 0);
 
   const resetAllFilters = () => {
     handleCategoryChange("all");
-    setPriceRange("all");
+    setPriceMax(maxPriceLimit);
+    setSelectedColors([]);
+    setSelectedSizes([]);
     setSortBy("featured");
     setInStockOnly(false);
   };
@@ -172,90 +256,128 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
 
   return (
     <section className="product-grid-wrapper" id="product-grid">
-      <div className="section-header">
-        <div className="breadcrumb">
-          <span>Home</span> / <span>Collection</span> /{" "}
-          <span className="active">{CATEGORY_LABELS[category]}</span>
-        </div>
-
-        <div className="section-title-right">
-          <span className="section-title-text">
-            {CATEGORY_LABELS[category]}
-          </span>
-          <span className="product-count">
-            {loading ? "..." : `${products.length} items`}
-          </span>
-        </div>
+      {/* H&M Category Tabs */}
+      <div className="hm-plp-tabs">
+        {Object.keys(CATEGORY_LABELS).map((key) => (
+          <button
+            key={key}
+            type="button"
+            className={`hm-plp-tab ${category === key ? "active" : ""}`}
+            onClick={() => handleCategoryChange(key)}
+            disabled={loading && allProducts.length === 0}
+          >
+            {key === "all" ? "VIEW ALL" : CATEGORY_LABELS[key].toUpperCase()}
+          </button>
+        ))}
       </div>
 
-      {/* Category Filter Tabs + Rich Controls */}
-      <div className="hm-filter-toolbar">
-        <div className="product-filters">
-          {Object.keys(CATEGORY_LABELS).map((key) => (
-            <button
-              key={key}
-              className={`product-filter-btn ${category === key ? "active" : ""}`}
-              onClick={() => handleCategoryChange(key)}
-              disabled={loading && allProducts.length === 0}
-            >
-              {key === "all" ? "All" : CATEGORY_LABELS[key]}
-            </button>
-          ))}
-        </div>
+      {/* H&M Top Control Bar: Product Count | Grid Toggle | Size Toggle | Filter */}
+      <div className="hm-plp-topbar">
+        <span className="hm-plp-count">
+          {loading ? "Loading..." : `${products.length} Products`}
+        </span>
 
-        <div className="hm-filter-controls">
-          <select
-            className="hm-filter-select"
-            value={priceRange}
-            onChange={(e) => setPriceRange(e.target.value)}
-            aria-label="Filter by price"
+        <div className="hm-plp-actions">
+          <button
+            type="button"
+            className={`hm-icon-btn ${gridSize === "large" ? "active" : ""}`}
+            onClick={() => setGridSize((s) => (s === "large" ? "small" : "large"))}
+            title={gridSize === "large" ? "Switch to smaller grid" : "Switch to larger grid"}
+            aria-label="Toggle grid size"
           >
-            {PRICE_RANGES.map((r) => (
-              <option key={r.key} value={r.key}>
-                {r.label}
-              </option>
-            ))}
-          </select>
-
-          <select
-            className="hm-filter-select"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            aria-label="Sort products"
-          >
-            {SORT_OPTIONS.map((s) => (
-              <option key={s.key} value={s.key}>
-                {s.label}
-              </option>
-            ))}
-          </select>
+            {gridSize === "large" ? "L" : "S"}
+          </button>
 
           <button
             type="button"
-            className={`hm-stock-toggle ${inStockOnly ? "active" : ""}`}
-            onClick={() => setInStockOnly((v) => !v)}
+            className={`hm-icon-btn ${imageOnlyMode ? "active" : ""}`}
+            onClick={() => setImageOnlyMode((v) => !v)}
+            title={imageOnlyMode ? "Show product details" : "Show images only"}
+            aria-label="Toggle image-only grid"
           >
-            In Stock Only
+            {imageOnlyMode ? (
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <rect x="2" y="2" width="5.5" height="14" />
+                <rect x="10.5" y="2" width="5.5" height="14" />
+              </svg>
+            ) : (
+              <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <rect x="2" y="2" width="5.5" height="5.5" />
+                <rect x="10.5" y="2" width="5.5" height="5.5" />
+                <rect x="2" y="10.5" width="5.5" height="5.5" />
+                <rect x="10.5" y="10.5" width="5.5" height="5.5" />
+              </svg>
+            )}
           </button>
 
-          {hasActiveFilters && (
-            <button
-              type="button"
-              className="hm-reset-filters-btn"
-              onClick={resetAllFilters}
-            >
-              Reset
-            </button>
-          )}
+          <button
+            type="button"
+            className={`hm-icon-btn hm-filter-open-btn ${activeFilterCount > 0 ? "active" : ""}`}
+            onClick={() => setFilterDrawerOpen(true)}
+            aria-label="Open filters"
+          >
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.5">
+              <line x1="2" y1="5" x2="16" y2="5" />
+              <circle cx="6" cy="5" r="1.5" fill="currentColor" />
+              <line x1="2" y1="13" x2="16" y2="13" />
+              <circle cx="12" cy="13" r="1.5" fill="currentColor" />
+            </svg>
+            {activeFilterCount > 0 && (
+              <span className="hm-filter-badge">{activeFilterCount}</span>
+            )}
+          </button>
         </div>
       </div>
+
+      {/* Selected Filter Chips */}
+      {activeFilterCount > 0 && (
+        <div className="hm-active-chips">
+          {category !== "all" && (
+            <button type="button" className="hm-chip" onClick={() => handleCategoryChange("all")}>
+              {CATEGORY_LABELS[category]} ×
+            </button>
+          )}
+          {priceMax < maxPriceLimit && (
+            <button type="button" className="hm-chip" onClick={() => setPriceMax(maxPriceLimit)}>
+              Up to Rs. {priceMax} ×
+            </button>
+          )}
+          {selectedColors.map((c) => (
+            <button key={c} type="button" className="hm-chip" onClick={() => toggleColor(c)}>
+              {c} ×
+            </button>
+          ))}
+          {selectedSizes.map((s) => (
+            <button key={s} type="button" className="hm-chip" onClick={() => toggleSize(s)}>
+              Size: {s} ×
+            </button>
+          ))}
+          {inStockOnly && (
+            <button type="button" className="hm-chip" onClick={() => setInStockOnly(false)}>
+              In Stock ×
+            </button>
+          )}
+          {sortBy !== "featured" && (
+            <button type="button" className="hm-chip" onClick={() => setSortBy("featured")}>
+              {SORT_OPTIONS.find((o) => o.key === sortBy)?.label} ×
+            </button>
+          )}
+          <button type="button" className="hm-chip-clear" onClick={resetAllFilters}>
+            Clear all
+          </button>
+        </div>
+      )}
 
       {showLoadingTransition ? (
         <div className="product-grid-loading">
           <div className="loading-logo">GROOMUP</div>
         </div>
       ) : (
-        <div className="product-grid">
+        <div
+          className={`product-grid ${imageOnlyMode ? "image-only-mode" : ""} ${
+            gridSize === "small" ? "grid-small" : "grid-large"
+          }`}
+        >
           {products.length > 0 ? (
             products.map((product, index) => {
               const primaryImg = product.images?.[0] || getProductPlaceholder();
@@ -270,18 +392,20 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
                   onClick={() => goToProductDetail(product)}
                 >
                   <div className={`product-image ${secondaryImg ? "has-secondary" : ""}`}>
-                    {product.stockQuantity <= 0 && (
+                    {!imageOnlyMode && product.stockQuantity <= 0 && (
                       <div className="out-of-stock-badge">OUT OF STOCK</div>
                     )}
 
-                    <button
-                      type="button"
-                      className={`card-favorite-btn ${favorited ? "active" : ""} ${isPopping ? "pop" : ""}`}
-                      onClick={(e) => handleHeartClick(e, product)}
-                      aria-label={favorited ? "Remove from favorites" : "Save to favorites"}
-                    >
-                      {favorited ? <FaHeart /> : <FaRegHeart />}
-                    </button>
+                    {!imageOnlyMode && (
+                      <button
+                        type="button"
+                        className={`card-favorite-btn ${favorited ? "active" : ""} ${isPopping ? "pop" : ""}`}
+                        onClick={(e) => handleHeartClick(e, product)}
+                        aria-label={favorited ? "Remove from favorites" : "Save to favorites"}
+                      >
+                        {favorited ? <FaHeart /> : <FaRegHeart />}
+                      </button>
+                    )}
 
                     <img
                       className="img-primary"
@@ -307,35 +431,37 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
                     )}
                   </div>
 
-                  <div className="product-info">
-                    <h3 className="product-title">{product.name}</h3>
-                    <div className="product-price">
-                      <span className="current-price">
-                        Rs. {Number(product.price || 0).toLocaleString("en-IN")}.00
-                      </span>
-                      {product.originalPrice && (
-                        <span className="original-price">
-                          Rs. {Number(product.originalPrice).toLocaleString("en-IN")}.00
+                  {!imageOnlyMode && (
+                    <div className="product-info">
+                      <h3 className="product-title">{product.name}</h3>
+                      <div className="product-price">
+                        <span className="current-price">
+                          Rs. {Number(product.price || 0).toLocaleString("en-IN")}.00
                         </span>
+                        {product.originalPrice && (
+                          <span className="original-price">
+                            Rs. {Number(product.originalPrice).toLocaleString("en-IN")}.00
+                          </span>
+                        )}
+                      </div>
+
+                      {Array.isArray(product.colors) && product.colors.length > 0 && (
+                        <div className="product-swatches">
+                          {product.colors.slice(0, 4).map((c, idx) => (
+                            <span
+                              key={idx}
+                              className="swatch-dot"
+                              title={c.name || c}
+                              style={{
+                                backgroundColor:
+                                  c.hex || (c.value && c.value !== "default" ? c.value : "#222222"),
+                              }}
+                            />
+                          ))}
+                        </div>
                       )}
                     </div>
-
-                    {Array.isArray(product.colors) && product.colors.length > 0 && (
-                      <div className="product-swatches">
-                        {product.colors.slice(0, 4).map((c, idx) => (
-                          <span
-                            key={idx}
-                            className="swatch-dot"
-                            title={c.name || c}
-                            style={{
-                              backgroundColor:
-                                c.hex || (c.value && c.value !== "default" ? c.value : "#222222"),
-                            }}
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  )}
                 </article>
               );
             })
@@ -344,6 +470,223 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
               No products match your selected filters.
             </div>
           )}
+        </div>
+      )}
+
+      {/* H&M-Style Filter Drawer */}
+      {filterDrawerOpen && (
+        <div
+          className="hm-drawer-overlay"
+          onClick={() => setFilterDrawerOpen(false)}
+        >
+          <aside
+            className="hm-filter-drawer"
+            onClick={(e) => e.stopPropagation()}
+            aria-label="Filter and Sort"
+          >
+            <div className="hm-drawer-header">
+              <h2>FILTER</h2>
+              <button
+                type="button"
+                className="hm-drawer-close"
+                onClick={() => setFilterDrawerOpen(false)}
+                aria-label="Close filter panel"
+              >
+                ×
+              </button>
+            </div>
+
+            <div className="hm-drawer-body">
+              {/* Price Range */}
+              <div className="hm-accordion-item">
+                <button
+                  type="button"
+                  className="hm-accordion-trigger"
+                  onClick={() =>
+                    setExpandedSection((s) => (s === "price" ? null : "price"))
+                  }
+                >
+                  <span>PRICE RANGE</span>
+                  <span>{expandedSection === "price" ? "−" : "+"}</span>
+                </button>
+                {expandedSection === "price" && (
+                  <div className="hm-accordion-content">
+                    <div className="hm-price-labels">
+                      <span>0.00 Rs</span>
+                      <span>{priceMax.toFixed(2)} Rs</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0}
+                      max={maxPriceLimit}
+                      step={50}
+                      value={priceMax}
+                      onChange={(e) => setPriceMax(Number(e.target.value))}
+                      className="hm-price-slider"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Sort By */}
+              <div className="hm-accordion-item">
+                <button
+                  type="button"
+                  className="hm-accordion-trigger"
+                  onClick={() =>
+                    setExpandedSection((s) => (s === "sort" ? null : "sort"))
+                  }
+                >
+                  <span>SORT BY</span>
+                  <span>{expandedSection === "sort" ? "−" : "→"}</span>
+                </button>
+                {expandedSection === "sort" && (
+                  <div className="hm-accordion-content hm-option-list">
+                    {SORT_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.key}
+                        type="button"
+                        className={`hm-option-btn ${sortBy === opt.key ? "selected" : ""}`}
+                        onClick={() => setSortBy(opt.key)}
+                      >
+                        <span>{opt.label}</span>
+                        {sortBy === opt.key && <span>✓</span>}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Product Type */}
+              <div className="hm-accordion-item">
+                <button
+                  type="button"
+                  className="hm-accordion-trigger"
+                  onClick={() =>
+                    setExpandedSection((s) => (s === "type" ? null : "type"))
+                  }
+                >
+                  <span>PRODUCT TYPE</span>
+                  <span>{expandedSection === "type" ? "−" : "→"}</span>
+                </button>
+                {expandedSection === "type" && (
+                  <div className="hm-accordion-content hm-option-list">
+                    {Object.keys(CATEGORY_LABELS).map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className={`hm-option-btn ${category === key ? "selected" : ""}`}
+                        onClick={() => handleCategoryChange(key)}
+                      >
+                        <span>{CATEGORY_LABELS[key]}</span>
+                        {category === key && <span>✓</span>}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Colour (only if supported by product data) */}
+              {availableColors.length > 0 && (
+                <div className="hm-accordion-item">
+                  <button
+                    type="button"
+                    className="hm-accordion-trigger"
+                    onClick={() =>
+                      setExpandedSection((s) => (s === "colour" ? null : "colour"))
+                    }
+                  >
+                    <span>COLOUR</span>
+                    <span>{expandedSection === "colour" ? "−" : "→"}</span>
+                  </button>
+                  {expandedSection === "colour" && (
+                    <div className="hm-accordion-content hm-color-grid">
+                      {availableColors.map((c) => {
+                        const isSelected = selectedColors.includes(c.name.toLowerCase());
+                        return (
+                          <button
+                            key={c.name}
+                            type="button"
+                            className={`hm-color-chip ${isSelected ? "selected" : ""}`}
+                            onClick={() => toggleColor(c.name)}
+                          >
+                            <span
+                              className="hm-color-swatch"
+                              style={{ backgroundColor: c.hex }}
+                            />
+                            <span>{c.name}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Size (only if supported by product data) */}
+              {availableSizes.length > 0 && (
+                <div className="hm-accordion-item">
+                  <button
+                    type="button"
+                    className="hm-accordion-trigger"
+                    onClick={() =>
+                      setExpandedSection((s) => (s === "size" ? null : "size"))
+                    }
+                  >
+                    <span>SIZE</span>
+                    <span>{expandedSection === "size" ? "−" : "→"}</span>
+                  </button>
+                  {expandedSection === "size" && (
+                    <div className="hm-accordion-content hm-size-grid">
+                      {availableSizes.map((s) => {
+                        const isSelected = selectedSizes.includes(s);
+                        return (
+                          <button
+                            key={s}
+                            type="button"
+                            className={`hm-size-chip ${isSelected ? "selected" : ""}`}
+                            onClick={() => toggleSize(s)}
+                          >
+                            {s}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Availability */}
+              <div className="hm-accordion-item">
+                <label className="hm-stock-row">
+                  <span>IN STOCK ONLY</span>
+                  <input
+                    type="checkbox"
+                    checked={inStockOnly}
+                    onChange={(e) => setInStockOnly(e.target.checked)}
+                  />
+                </label>
+              </div>
+            </div>
+
+            <div className="hm-drawer-footer">
+              <button
+                type="button"
+                className="hm-drawer-clear"
+                onClick={resetAllFilters}
+                disabled={activeFilterCount === 0}
+              >
+                CLEAR
+              </button>
+              <button
+                type="button"
+                className="hm-drawer-apply"
+                onClick={() => setFilterDrawerOpen(false)}
+              >
+                VIEW [{products.length}]
+              </button>
+            </div>
+          </aside>
         </div>
       )}
     </section>

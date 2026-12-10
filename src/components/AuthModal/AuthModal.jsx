@@ -338,24 +338,6 @@ const AuthModal = () => {
                 />
               </div>
 
-              {/* OTP Channel Selector */}
-              <div className="hm-auth-field">
-                <label>VERIFY ACCOUNT VIA *</label>
-                <div className="hm-otp-channels">
-                  <button
-                    type="button"
-                    className={otpChannel === "EMAIL" ? "active" : ""}
-                    onClick={() => {
-                      setOtpChannel("EMAIL");
-                      setOtpSent(false);
-                      setOtpCode("");
-                    }}
-                  >
-                    Email OTP
-                  </button>
-                </div>
-              </div>
-
               {otpSent && (
                 <div className="hm-auth-field">
                   <div className="hm-otp-label-row">

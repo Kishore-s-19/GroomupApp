@@ -35,7 +35,7 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
 
   // H&M View & Filter Drawer States
   const [imageOnlyMode, setImageOnlyMode] = useState(false);
-  const [gridSize, setGridSize] = useState("large"); // "large" | "small"
+  const [gridSize, setGridSize] = useState("small"); // "large" | "small"
   const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
   const [expandedSection, setExpandedSection] = useState("price");
 

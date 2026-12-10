@@ -388,8 +388,8 @@ const Header = ({ variant = "default" }) => {
             <FiMenu />
           </button>
 
-          {/* Left: Category Links */}
-          {!isTrackOrderPage ? (
+          {/* Left: Category Links (Home page only) */}
+          {location.pathname === "/" ? (
             <nav className="hm-nav-links" aria-label="Primary categories">
               <Link
                 to="/collection"

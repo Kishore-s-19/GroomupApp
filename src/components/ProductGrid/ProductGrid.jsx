@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import { FaHeart, FaRegHeart } from "react-icons/fa";
 import { productService } from "../../services/api";
 import { useFavorites } from "../../contexts/FavoritesContext";
@@ -44,8 +44,6 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
   const [error, setError] = useState(null);
   const [poppedId, setPoppedId] = useState(null);
   const navigate = useNavigate();
-  const location = useLocation();
-  const isHomePage = location.pathname === "/";
   const { isFavorite, toggleFavorite } = useFavorites();
 
   const showLoadingTransition = loading && allProducts.length === 0;
@@ -258,22 +256,20 @@ const ProductGrid = ({ selectedCategory, onCategoryChange }) => {
 
   return (
     <section className="product-grid-wrapper" id="product-grid">
-      {/* H&M Category Tabs (Home page only) */}
-      {isHomePage && (
-        <div className="hm-plp-tabs">
-          {Object.keys(CATEGORY_LABELS).map((key) => (
-            <button
-              key={key}
-              type="button"
-              className={`hm-plp-tab ${category === key ? "active" : ""}`}
-              onClick={() => handleCategoryChange(key)}
-              disabled={loading && allProducts.length === 0}
-            >
-              {key === "all" ? "VIEW ALL" : CATEGORY_LABELS[key].toUpperCase()}
-            </button>
-          ))}
-        </div>
-      )}
+      {/* H&M Category Tabs */}
+      <div className="hm-plp-tabs">
+        {Object.keys(CATEGORY_LABELS).map((key) => (
+          <button
+            key={key}
+            type="button"
+            className={`hm-plp-tab ${category === key ? "active" : ""}`}
+            onClick={() => handleCategoryChange(key)}
+            disabled={loading && allProducts.length === 0}
+          >
+            {key === "all" ? "VIEW ALL" : CATEGORY_LABELS[key].toUpperCase()}
+          </button>
+        ))}
+      </div>
 
       {/* H&M Top Control Bar: Product Count | Grid Toggle | Size Toggle | Filter */}
       <div className="hm-plp-topbar">

@@ -1,16 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <rect width="64" height="64" fill="#000000" />
-  <g transform="skewX(-12) translate(7, 0)">
-    <text
-      x="29"
-      y="43"
-      text-anchor="middle"
-      font-family="'Plus Jakarta Sans', 'Inter', Arial, sans-serif"
-      font-size="25"
-      font-weight="900"
-      font-style="italic"
-      letter-spacing="-1.5"
-      fill="#E50010"
-    >G&amp;M</text>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="8" fill="#000000"/>
+  <text
+    x="50%"
+    y="54%"
+    dominant-baseline="middle"
+    text-anchor="middle"
+    fill="#e50010"
+    font-family="Arial Black, Impact, sans-serif"
+    font-weight="900"
+    font-style="italic"
+    font-size="30"
+    letter-spacing="-2"
+  >GM</text>
 </svg>

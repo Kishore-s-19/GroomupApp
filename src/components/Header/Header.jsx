@@ -508,6 +508,10 @@ const Header = ({ variant = "default" }) => {
         {!isTrackOrderPage && (
           <>
             <div
+              className={`hm-mega-backdrop ${activeMenu ? "is-open" : ""}`}
+              style={{ pointerEvents: "none" }}
+            />
+            <div
               className={`hm-mega-menu ${activeMenu ? "is-open" : ""}`}
               style={{ zIndex: 900 }}
               aria-hidden={!activeMenu}

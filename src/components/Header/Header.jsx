@@ -514,9 +514,11 @@ const Header = ({ variant = "default" }) => {
             />
             <div
               className={`hm-mega-menu ${activeMenu ? "is-open" : ""}`}
+              style={{ zIndex: 900 }}
               aria-hidden={!activeMenu}
-              onMouseEnter={() => handleMenuEnter(activeMenu || lastMenu)}
-              onMouseLeave={handleMenuLeave}
+              onMouseEnter={() => {
+                if (menuCloseTimerRef.current) clearTimeout(menuCloseTimerRef.current);
+              }}
             >
               <div className="hm-mega-menu-inner">
                 <div className="hm-mega-links-col">

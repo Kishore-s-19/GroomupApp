@@ -565,11 +565,17 @@
 }
 
 @media all and (display-mode: standalone) {
-  .hm-header {
-    padding-top: env(safe-area-inset-top, 0px);
+  .hm-promo-bar {
+    padding-top: calc(6px + env(safe-area-inset-top, 0px)) !important;
+    padding-bottom: 6px !important;
   }
 
-  .hm-search-overlay {
-    padding-top: env(safe-area-inset-top, 0px);
+  .hm-header {
+    padding-top: 0 !important;
+  }
+
+  .hm-search-overlay,
+  .hm-search-bar {
+    padding-top: calc(12px + env(safe-area-inset-top, 0px)) !important;
   }
 }

@@ -41,7 +41,7 @@ const slides = [
   {
     id: 3,
     type: "image",
-    src: "https://image.hm.com/content/dam/global_campaigns/season_02/men/1032b/1032B-16x9.jpg?imwidth=1920",
+    src: "https://prod-img.thesouledstore.com/public/theSoul/storage/mobile-cms-media-prod/banner-images/Cohesive-banners-Mens-bottoms_mZZni03.jpg?w=768",
     title: "Stylish Bottoms for Every Occasion",
     description: "From casual to formal, find your perfect fit",
     cta: "Shop Bottoms",

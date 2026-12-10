@@ -213,10 +213,6 @@
   opacity: 1;
 }
 
-.product-card:hover .product-image img {
-  transform: scale(1.03);
-}
-
 /* Subtle H&M Heart Button (reveals on hover, stays visible when active/mobile) */
 .card-favorite-btn {
   position: absolute;

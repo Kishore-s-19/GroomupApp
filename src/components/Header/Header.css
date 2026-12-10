@@ -553,3 +553,23 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Mobile Header single-row fix across all pages + Standalone iOS safe-area top */
+@media (max-width: 900px) {
+  .hm-header-inner {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+}
+
+@media all and (display-mode: standalone) {
+  .hm-header {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .hm-search-overlay {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+}

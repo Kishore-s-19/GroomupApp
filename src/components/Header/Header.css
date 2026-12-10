@@ -556,7 +556,7 @@
 
 /* Mobile Header single-row fix across all pages + Standalone iOS safe-area top */
 @media (max-width: 900px) {
-  header.hm-header .hm-header-inner {
+  header.hm-header .hm-nav-row {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;

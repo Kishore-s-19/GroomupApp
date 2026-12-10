@@ -754,3 +754,26 @@
   background: #e50010;
   border-color: #e50010;
 }
+
+@media (max-width: 768px) {
+  .product-grid .product-title {
+    font-size: 11px !important;
+  }
+
+  .product-grid .product-price,
+  .product-grid .product-price .current-price {
+    font-size: 11px !important;
+    line-height: 1.2 !important;
+    white-space: nowrap;
+  }
+
+  .product-grid .product-price .original-price {
+    font-size: 10px !important;
+    white-space: nowrap;
+  }
+
+  .product-grid.grid-small .product-price {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}

@@ -558,9 +558,16 @@
 @media (max-width: 900px) {
   .hm-header-inner {
     display: flex !important;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: nowrap;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
+    height: 56px !important;
+    padding: 0 14px !important;
+  }
+
+  .hm-nav-actions {
+    width: auto !important;
+    gap: 14px !important;
   }
 }
 
